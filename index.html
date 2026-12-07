@@ -2038,20 +2038,27 @@
             if (m3) s = blankSpan(s, m3.index, w3.length);
           }
         }
-        // style
-        for (const [w, key] of STYLE_WORDS){
-          const re = new RegExp("\\b" + w + "\\b");
-          const m = re.exec(s);
-          if (m){ fields.style = key; s = blankSpan(s, m.index, w.length); chips.push("Style: " + STYLES[key].label + (w === "modern" ? " (modern)" : w === "luxury" ? " (luxury)" : w === "natural" ? " (natural)" : "")); break; }
-        }
-        // synonyms of the chosen style ("bold ... modern") are the same
-        // instruction, not unknown words
-        if (fields.style){
-          for (const [w2, key2] of STYLE_WORDS){
-            if (key2 !== fields.style) continue;
-            const re2 = new RegExp("\\b" + w2 + "\\b");
-            const m2 = re2.exec(s);
-            if (m2) s = blankSpan(s, m2.index, w2.length);
+        // style — EVERY style word is vocabulary. The style the user marks
+        // ("rustic style") or the first one named wins; any other style
+        // word is still mapped (chipped as a style note), never reported
+        // as "not understood" — "organic honey ... rustic style" maps
+        // BOTH words instead of dropping "organic".
+        {
+          const styleHits = [];
+          for (const [w, key] of STYLE_WORDS){
+            const re = new RegExp("\\b" + w + "\\b");
+            const m = re.exec(s);
+            if (m) styleHits.push({ w, key, i: m.index });
+          }
+          if (styleHits.length){
+            styleHits.sort((a, b) => a.i - b.i);
+            const marked = styleHits.find(h => /^\s+style\b/.test(s.slice(h.i + h.w.length, h.i + h.w.length + 8)));
+            const primary = marked || styleHits[0];
+            fields.style = primary.key;
+            chips.push("Style: " + STYLES[primary.key].label + (primary.w === "modern" ? " (modern)" : primary.w === "luxury" ? " (luxury)" : primary.w === "natural" ? " (natural)" : ""));
+            const others = [...new Set(styleHits.filter(h => h.key !== primary.key).map(h => STYLES[h.key].label))];
+            if (others.length) chips.push("Also styled: " + others.join(", "));
+            for (const h of styleHits) s = blankSpan(s, h.i, h.w.length);
           }
         }
         // colour words
@@ -2078,6 +2085,27 @@
           if (!colors.main) colors.main = m.hex;
           else if (!colors.accent) colors.accent = m.hex;
           else if (!colors.ink) colors.ink = m.hex;
+        }
+        // shade-temperature words: "warm" / "cool" are modifiers ON the
+        // palette (hue pulled toward the warm ~35° / cool ~210° zone),
+        // never unknown words
+        const tempShift = (hex, target) => {
+          const c = hexToRgb(hex); if (!c) return hex;
+          const hsl = rgbToHsl(c.r, c.g, c.b);
+          const d = ((target - hsl.h + 540) % 360) - 180;
+          return hslShift(hex, Math.round(d * 0.35), 0.03, 0);
+        };
+        if (/\bwarm\b/.test(s)){
+          if (colors.main) colors.main = tempShift(colors.main, 35);
+          if (colors.accent) colors.accent = tempShift(colors.accent, 35);
+          fields.warm = true; chips.push("Warm palette");
+          s = s.replace(/\bwarm\b/g, "    ");
+        }
+        if (/\bcool\b/.test(s)){
+          if (colors.main) colors.main = tempShift(colors.main, 210);
+          if (colors.accent) colors.accent = tempShift(colors.accent, 210);
+          fields.cool = true; chips.push("Cool palette");
+          s = s.replace(/\bcool\b/g, "    ");
         }
         if (colors.main) chips.push("Panel: " + colors.main);
         if (colors.accent) chips.push("Accent: " + colors.accent);
@@ -2174,6 +2202,15 @@
           }
         } else if (res.fields.prodNamed){
           state.palette = { main: PR.main, accent: PR.accent, ink: PR.ink };
+        }
+        /* "warm"/"cool" named with no colours of its own: the parser had
+           nothing to shift, so shift the palette that resulted (product
+           defaults) here — the word must still paint, never just chip */
+        if ((res.fields.warm || res.fields.cool) && !res.colors.main && !res.colors.accent){
+          const tgt = res.fields.warm ? 35 : 210;
+          const tShift = (hex) => { const c = hexToRgb(hex); if (!c) return hex; const hsl = rgbToHsl(c.r, c.g, c.b); const d = ((tgt - hsl.h + 540) % 360) - 180; return hslShift(hex, Math.round(d * 0.35), 0.03, 0); };
+          state.palette.main = tShift(state.palette.main);
+          state.palette.accent = tShift(state.palette.accent);
         }
         if (!res.colors.ink) guardInkContrast();
         const exclNote = enforceExclusions(res);
