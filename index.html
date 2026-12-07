@@ -933,6 +933,28 @@
         }
       }
 
+      /* Final word on exclusions: no palette role may sit on (or within
+         dist 40 of) a colour the prompt excluded — whichever route put
+         it there (prompt, preset or contrast guard). */
+      function enforceExclusions(res){
+        const ex = (res.fields && res.fields.excludedHexes) || [];
+        const darkClass = ((res.fields && res.fields.excludedFeatures) || []).includes("dark");
+        if (!ex.length && !darkClass) return "";
+        const rgb = (h) => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+        const bad = (h) => ex.some((x) => { const A = rgb(h), B = rgb(x); return Math.hypot(A[0]-B[0], A[1]-B[1], A[2]-B[2]) < 48; });
+        const P = state.palette;
+        let note = "";
+        if (darkClass && !res.colors.main && relLum(P.main) < 0.25){ P.main = mixHex(P.main, "#ffffff", 0.35); note = "Dark panel lightened (dark colours excluded)."; }
+        if (bad(P.main)){ P.main = mixHex(P.main, relLum(P.main) > 0.5 ? "#3a3a3a" : "#e8e2d4", 0.55); note = "Excluded colour avoided on the panel."; }
+        if (bad(P.accent)){ P.accent = mixHex(P.accent, relLum(P.accent) > 0.5 ? "#3a3a3a" : "#e8e2d4", 0.55); note = "Excluded colour avoided on the accent."; }
+        if (bad(P.ink)){
+          const cands = ["#f7f2e7", P.accent, "#2b2622", "#ffffff", "#000000"];
+          const ok = cands.find((c) => !bad(c) && contrastRatio(c, P.main) >= 2.0);
+          if (ok){ P.ink = ok; note = "Excluded colour avoided for the text."; }
+        }
+        return note;
+      }
+
       let layerSeq = 0;
       function mkLayer(kind, name, props){
         return Object.assign({ id: kind + "_" + (++layerSeq), kind, name, x: 0, y: 0, scale: 1, rotation: 0, opacity: 1, visible: true, locked: false }, props || {});
@@ -1876,6 +1898,8 @@
       /* ---------- prompt parser (deterministic, local) ---------- */
       const COLOUR_WORDS = {
         "dark brown": "#3a2317", "dark green": "#2e4a34", "dark blue": "#16283f",
+        "light blue": "#a8cdf0", "light green": "#bfe3c8", "light pink": "#f6c9d8",
+        "pale yellow": "#f7e8a0", "deep red": "#8e1f2f", "bright red": "#e83a30",
         black: "#1c1c1e", white: "#ffffff", cream: "#f5ead9", ivory: "#f7f2e7", beige: "#d9c7a7",
         brown: "#8a5a2b", chocolate: "#4a2c1a", coffee: "#4b2e2a", tan: "#c8a165", kraft: "#c8a165",
         gold: "#e8b33c", yellow: "#f2c531", orange: "#e07b24", red: "#e03131", burgundy: "#7a2230",
@@ -1897,8 +1921,8 @@
       const PKG_PHRASES = [["jar label", "jarlabel"], ["bottle label", "bottlelabel"], ["coffee bag", "bag"]];
       const PKG_WORDS = [["box", "box"], ["pouch", "pouch"], ["bag", "bag"], ["tube", "tube"], ["jar", "jarlabel"], ["bottle", "bottlelabel"]];
       const STYLE_WORDS = [["minimalist", "minimal"], ["minimal", "minimal"], ["premium", "premium"], ["luxury", "premium"], ["rustic", "rustic"], ["organic", "organic"], ["natural", "organic"], ["bold", "bold"], ["modern", "bold"], ["vintage", "vintage"], ["retro", "vintage"]];
-      const THEME_WORDS = ["fresh", "pure", "healthy", "artisan", "handcrafted", "gourmet", "deluxe", "classic", "elegant", "playful", "tropical", "spicy", "sweet", "floral", "botanical", "eco", "sustainable", "traditional", "exotic", "fragrant", "wholesome", "crunchy"];
-      const STOP_WORDS = new Set(["a", "an", "the", "for", "with", "and", "of", "in", "on", "style", "design", "packaging", "package", "please", "make", "create", "me", "my", "it", "its", "dieline", "mockup", "front", "print", "ready", "size", "sized", "large", "small", "big", "label", "labels", "colours", "colors", "colour", "color", "background", "accent", "text", "panel", "main"]);
+      const THEME_WORDS = ["fresh", "pure", "healthy", "artisan", "handcrafted", "gourmet", "deluxe", "classic", "elegant", "playful", "tropical", "spicy", "sweet", "floral", "botanical", "eco", "sustainable", "traditional", "exotic", "fragrant", "wholesome", "crunchy", "soft", "clean", "gentle"];
+      const STOP_WORDS = new Set(["a", "an", "the", "for", "with", "and", "of", "in", "on", "style", "design", "packaging", "package", "please", "make", "create", "me", "my", "it", "its", "dieline", "mockup", "front", "print", "ready", "size", "sized", "large", "small", "big", "label", "labels", "colours", "colors", "colour", "color", "background", "accent", "text", "panel", "main", "look", "feel", "anywhere", "any"]);
       function blankSpan(s, i, len){ return s.slice(0, i) + " ".repeat(len) + s.slice(i + len); }
       function roleFor(s, start, end){
         const before = s.slice(Math.max(0, start - 16), start);
@@ -1926,6 +1950,41 @@
           if (bi >= 0) s = blankSpan(s, bi, brand.length);
           s = s.replace(/(brand|headline)\s*[:\-]/, " ");
         }
+        // negations FIRST: "no white anywhere", "without any plastic
+        // shine", "no gold foil", "no dark colours" — the negated span is
+        // blanked so no positive pass below can apply it
+        const excludedHexes = [], excludedFeatures = [];
+        {
+          const negRe = /\b(no|without|not|never)\s+((?:[a-z#][a-z0-9#]*\s+){0,2}[a-z#][a-z0-9#]*)/g;
+          let nm; const spans = [];
+          const ckeys = Object.keys(COLOUR_WORDS).sort((a, b) => b.length - a.length);
+          while ((nm = negRe.exec(s)) !== null){
+            const tail = nm[2], t0 = nm.index + nm[0].length - tail.length;
+            let hit = null;
+            const consider = (i, len, fn) => { if (i >= 0 && (!hit || i < hit.i)) hit = { i, len, fn }; };
+            const gf = tail.indexOf("gold foil");
+            if (gf >= 0) consider(gf, 9, () => { excludedHexes.push(COLOUR_WORDS.gold); excludedFeatures.push("foil"); chips.push("Excluded: gold foil"); });
+            for (const w of ckeys){ const i = tail.indexOf(w); if (i >= 0) consider(i, w.length, () => { excludedHexes.push(COLOUR_WORDS[w]); chips.push("Excluded: " + w); }); }
+            const featFound = ["plastic", "shine", "gloss", "glossy", "sheen"].filter((fw) => tail.includes(fw));
+            if (featFound.length){
+              const fi = Math.min(...featFound.map((fw) => tail.indexOf(fw)));
+              const fe = Math.max(...featFound.map((fw) => tail.indexOf(fw) + fw.length));
+              consider(fi, fe - fi, () => { featFound.forEach((fw) => excludedFeatures.push(fw)); chips.push("Excluded: " + featFound.join(", ") + " (matte drawn finish)"); });
+            }
+            const dc = tail.match(/\bdark\s+(?:colours|colors)\b/);
+            if (dc) consider(dc.index, dc[0].length, () => { excludedFeatures.push("dark"); chips.push("Excluded: dark colours"); });
+            const hx = tail.match(/#([0-9a-f]{6})\b/);
+            if (hx) consider(hx.index, hx[0].length, () => { excludedHexes.push("#" + hx[1]); chips.push("Excluded: #" + hx[1]); });
+            if (hit){
+              let end = t0 + hit.i + hit.len;
+              if (s.slice(end, end + 10).startsWith(" anywhere")) end += 9;
+              hit.fn(); spans.push([nm.index, end]);
+            }
+          }
+          spans.sort((a, b) => b[0] - a[0]).forEach(([a, b]) => { s = blankSpan(s, a, b - a); });
+        }
+        fields.excludedHexes = excludedHexes;
+        fields.excludedFeatures = excludedFeatures;
         // hex colours with roles
         const hexRe = /#([0-9a-f]{6})\b/g;
         let hm;
@@ -1941,13 +2000,20 @@
           if (i >= 0){ prodHit = key; s = blankSpan(s, i + 1, phrase.length); break; }
         }
         if (!prodHit){
-          outer: for (const [key, words] of PRODUCT_WORDS){
+          // earliest mention wins; a word that is ALSO a colour ("cream")
+          // only wins when no unambiguous product word exists, so
+          // "honey jar ... soft cream" stays honey, not cosmetics
+          const hits = [];
+          for (const [key, words] of PRODUCT_WORDS){
             for (const w of words){
               const re = new RegExp("\\b" + w + "\\b");
               const m = re.exec(s);
-              if (m){ prodHit = key; s = blankSpan(s, m.index, w.length); break outer; }
+              if (m) hits.push({ key, w, i: m.index, amb: !!COLOUR_WORDS[w] });
             }
           }
+          hits.sort((a, b) => a.i - b.i);
+          const pick = hits.find((h) => !h.amb) || hits[0];
+          if (pick){ prodHit = pick.key; s = blankSpan(s, pick.i, pick.w.length); }
         }
         if (prodHit){ fields.prod = prodHit; fields.prodNamed = true; chips.push("Product: " + PRODUCTS[prodHit].label); }
         // package phrases, then words
@@ -1969,6 +2035,16 @@
           const re = new RegExp("\\b" + w + "\\b");
           const m = re.exec(s);
           if (m){ fields.style = key; s = blankSpan(s, m.index, w.length); chips.push("Style: " + STYLES[key].label + (w === "modern" ? " (modern)" : w === "luxury" ? " (luxury)" : w === "natural" ? " (natural)" : "")); break; }
+        }
+        // synonyms of the chosen style ("bold ... modern") are the same
+        // instruction, not unknown words
+        if (fields.style){
+          for (const [w2, key2] of STYLE_WORDS){
+            if (key2 !== fields.style) continue;
+            const re2 = new RegExp("\\b" + w2 + "\\b");
+            const m2 = re2.exec(s);
+            if (m2) s = blankSpan(s, m2.index, w2.length);
+          }
         }
         // colour words
         const mentions = [];
@@ -2057,7 +2133,16 @@
         else if (res.fields.prodNamed) state.pkg = PR.pkg;
         if (res.fields.style) state.style = res.fields.style;
         else if (res.fields.prodNamed) state.style = PR.style;
-        state.content = {
+        /* when the prompt names a brand or a product, the PROMPT leads:
+           form fields from an earlier design must not leak into it */
+        const promptLed = !!(res.fields.brand || res.fields.prodNamed);
+        state.content = promptLed ? {
+          brand: res.fields.brand || PR.brand,
+          product: PR.product,
+          tagline: PR.tagline,
+          badge: PR.badge,
+          info: PR.info
+        } : {
           brand: f.brand || res.fields.brand || PR.brand,
           product: f.product || PR.product,
           tagline: f.tagline || PR.tagline,
@@ -2068,17 +2153,36 @@
           if (res.colors.main) state.palette.main = res.colors.main;
           if (res.colors.accent) state.palette.accent = res.colors.accent;
           if (res.colors.ink) state.palette.ink = res.colors.ink;
+          if (promptLed && res.fields.prodNamed){
+            if (!res.colors.main) state.palette.main = PR.main;
+            if (!res.colors.accent) state.palette.accent = PR.accent;
+            if (!res.colors.ink) state.palette.ink = PR.ink;
+          }
         } else if (res.fields.prodNamed){
           state.palette = { main: PR.main, accent: PR.accent, ink: PR.ink };
         }
         if (!res.colors.ink) guardInkContrast();
+        const exclNote = enforceExclusions(res);
         await compose();
+        /* derived layer colours (badge text, tagline tints) can smuggle an
+           excluded colour back in — sweep them onto the palette */
+        if ((res.fields.excludedHexes || []).length){
+          const exL = res.fields.excludedHexes;
+          const rgbL = (h) => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+          const badL = (h) => typeof h === "string" && h.startsWith("#") && exL.some((x) => { const A = rgbL(h), B = rgbL(x); return Math.hypot(A[0]-B[0], A[1]-B[1], A[2]-B[2]) < 48; });
+          const pickFor = (bgHex) => [state.palette.ink, state.palette.main, state.palette.accent].find((c) => !badL(c) && (!bgHex || contrastRatio(c, bgHex) >= 1.8)) || [state.palette.ink, state.palette.main, state.palette.accent].find((c) => !badL(c));
+          for (const l of state.layers){
+            if (badL(l.color)) l.color = pickFor(state.palette.main);
+            if (badL(l.textColor)) l.textColor = pickFor(typeof l.fill === "string" && l.fill.startsWith("#") ? l.fill : state.palette.main);
+            if (badL(l.fill) && l.kind !== "body") l.fill = state.palette.accent;
+          }
+        }
         suggestFileName();
         syncAllUI(); renderAll(); syncLayerPanel();
         if (commit) commitHistory();
         renderChips(res);
         st.className = "prompt-status ok";
-        st.textContent = "Design ready — " + PRODUCTS[state.prod].label + " " + PKG[state.pkg].label.toLowerCase() + ", " + STYLES[state.style].label.toLowerCase() + " style." + (res.unknown.length ? " Some words were not understood (see below)." : "");
+        st.textContent = "Design ready — " + PRODUCTS[state.prod].label + " " + PKG[state.pkg].label.toLowerCase() + ", " + STYLES[state.style].label.toLowerCase() + " style." + (exclNote ? " " + exclNote : "") + (res.unknown.length ? " Some words were not understood (see below)." : "");
         return res;
       }
 
