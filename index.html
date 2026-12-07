@@ -948,7 +948,7 @@
         if (bad(P.main)){ P.main = mixHex(P.main, relLum(P.main) > 0.5 ? "#3a3a3a" : "#e8e2d4", 0.55); note = "Excluded colour avoided on the panel."; }
         if (bad(P.accent)){ P.accent = mixHex(P.accent, relLum(P.accent) > 0.5 ? "#3a3a3a" : "#e8e2d4", 0.55); note = "Excluded colour avoided on the accent."; }
         if (bad(P.ink)){
-          const cands = ["#f7f2e7", P.accent, "#2b2622", "#ffffff", "#000000"];
+          const cands = ["#f7f2e7", P.accent, mixHex(P.main, "#101418", 0.72), mixHex(P.main, "#f7f2e7", 0.78), "#2b2622"];
           const ok = cands.find((c) => !bad(c) && contrastRatio(c, P.main) >= 2.0);
           if (ok){ P.ink = ok; note = "Excluded colour avoided for the text."; }
         }
@@ -1902,7 +1902,7 @@
         "pale yellow": "#f7e8a0", "deep red": "#8e1f2f", "bright red": "#e83a30",
         black: "#1c1c1e", white: "#ffffff", cream: "#f5ead9", ivory: "#f7f2e7", beige: "#d9c7a7",
         brown: "#8a5a2b", chocolate: "#4a2c1a", coffee: "#4b2e2a", tan: "#c8a165", kraft: "#c8a165",
-        gold: "#e8b33c", yellow: "#f2c531", orange: "#e07b24", red: "#e03131", burgundy: "#7a2230",
+        gold: "#e8b33c", amber: "#e8a33c", yellow: "#f2c531", orange: "#e07b24", red: "#e03131", burgundy: "#7a2230",
         maroon: "#6e1423", pink: "#e88bb0", purple: "#6c4ab0", violet: "#7c5cbf", blue: "#2b5ea7",
         navy: "#16283f", teal: "#17877b", turquoise: "#2bb3a3", green: "#3e7d3a", forest: "#2e4a34",
         olive: "#7a8b5a", sage: "#a8c686", mint: "#a8d5ba", grey: "#8a8f98", gray: "#8a8f98",
@@ -1937,12 +1937,26 @@
         const fields = {};
         const colors = {};
         let s = " " + String(raw || "").toLowerCase().replace(/\s+/g, " ") + " ";
-        // brand from quotes or brand:/headline:
-        let brand = null;
-        const qm = String(raw || "").match(/["“]([^"”]{1,60})["”]/);
-        const lm = String(raw || "").match(/(?:brand|headline)\s*[:\-]\s*"?([^",.;\n]+)"?/i);
-        if (lm && lm[1] && lm[1].trim()) brand = lm[1].trim();
-        else if (qm) brand = qm[1].trim();
+        // brand/product from quotes: a quote after the word brand: or
+        // product: belongs to that field; bare quotes fill brand first,
+        // then product. A quoted product name is used VERBATIM — the
+        // catalogue default must never rewrite the user's own words.
+        let brand = null, productName = null;
+        const rawStr = String(raw || "");
+        const lq = /(brand|product)\s*[:\-]?\s*["“]([^"”]{1,60})["”]/gi;
+        let lqm;
+        while ((lqm = lq.exec(rawStr)) !== null){
+          if (lqm[1].toLowerCase() === "brand" && !brand) brand = lqm[2].trim();
+          if (lqm[1].toLowerCase() === "product" && !productName) productName = lqm[2].trim();
+        }
+        const allQ = [...rawStr.matchAll(/["“]([^"”]{1,60})["”]/g)].map((m) => m[1].trim()).filter((q) => q !== brand && q !== productName);
+        if (!brand && allQ.length) brand = allQ.shift();
+        if (!productName && allQ.length) productName = allQ.shift();
+        const lm = rawStr.match(/(?:brand|headline)\s*[:\-]\s*"?([^",.;\n]+)"?/i);
+        if (!brand && lm && lm[1] && lm[1].trim()) brand = lm[1].trim();
+        const pm2 = rawStr.match(/\bproduct\s*[:\-]\s*"?([^",.;\n]+)"?/i);
+        if (!productName && pm2 && pm2[1] && pm2[1].trim() && !/["“]/.test(pm2[1])) productName = pm2[1].trim();
+        if (productName){ fields.productName = productName; chips.push("Product name: " + productName); const pi = s.indexOf(productName.toLowerCase()); if (pi >= 0) s = blankSpan(s, pi, productName.length); }
         if (brand){
           fields.brand = brand;
           chips.push("Brand: " + brand);
@@ -2180,13 +2194,13 @@
         const promptLed = !!(res.fields.brand || res.fields.prodNamed);
         state.content = promptLed ? {
           brand: res.fields.brand || PR.brand,
-          product: PR.product,
+          product: res.fields.productName || PR.product,
           tagline: PR.tagline,
           badge: PR.badge,
           info: PR.info
         } : {
           brand: f.brand || res.fields.brand || PR.brand,
-          product: f.product || PR.product,
+          product: res.fields.productName || f.product || PR.product,
           tagline: f.tagline || PR.tagline,
           badge: f.badge || PR.badge,
           info: f.info || PR.info
@@ -2215,6 +2229,16 @@
         if (!res.colors.ink) guardInkContrast();
         const exclNote = enforceExclusions(res);
         await compose();
+        /* product line must stay readable on the panel it sits on: an
+           accent-coloured product name (premium/organic styles) can land
+           as pale-on-pale — fall back to the ink colour */
+        {
+          const prodL = state.layers.find((l) => l.name === "Product");
+          if (prodL){
+            const tintBg = mixHex(state.palette.main, "#ffffff", 0.86);
+            if (contrastRatio(prodL.color, state.palette.main) < 2.6 && contrastRatio(prodL.color, tintBg) < 2.6) prodL.color = state.palette.ink;
+          }
+        }
         /* derived layer colours (badge text, tagline tints) can smuggle an
            excluded colour back in — sweep them onto the palette */
         if ((res.fields.excludedHexes || []).length){
