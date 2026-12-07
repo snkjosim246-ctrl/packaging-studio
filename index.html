@@ -1,0 +1,2479 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="data:," />
+    <title>Packaging Design Studio</title>
+    <script src="https://cdn.jsdelivr.net/npm/opentype.js@1.3.4/dist/opentype.min.js"></script>
+    <style>
+      :root{
+        --stage:#e8ecf1;
+        --panel:#ffffff;
+        --panel-2:#f2f4f8;
+        --line:#dde2ea;
+        --line-soft:#e7ebf1;
+        --ink:#131a26;
+        --text:#232c3d;
+        --muted:#68707d;
+        --faint:#98a0ad;
+        --dark:#141a24;
+        --gold:#b97f0e;
+        --radius:12px;
+      }
+      *{ box-sizing:border-box; }
+      [hidden]{ display:none !important; }
+      html,body{ margin:0; padding:0; }
+      body{
+        background:var(--stage);
+        color:var(--text);
+        font-family:"Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+        font-size:14px; line-height:1.45;
+        -webkit-font-smoothing:antialiased;
+      }
+      button, [role="button"], select, summary, input:not([type="checkbox"],[type="radio"]){ min-height:2.25rem; }
+      button{ font:inherit; color:inherit; background:none; border:none; cursor:pointer; }
+      :focus-visible{ outline:2px solid var(--dark); outline-offset:2px; }
+      .app{ display:flex; flex-direction:column; min-height:100vh; width:100%; }
+      .topbar{
+        display:flex; align-items:center; gap:16px;
+        background:var(--panel); border-bottom:1px solid var(--line);
+        padding:10px 18px; position:relative; z-index:5;
+      }
+      .tb-title h1{ font-size:17px; font-weight:700; letter-spacing:.2px; margin:0; color:var(--ink); white-space:nowrap; }
+      .tb-title h1 span{ color:var(--gold); }
+      .tb-sub{ margin:0; color:var(--muted); font-size:12px; white-space:nowrap; }
+      .tb-chip{
+        margin:0 auto; background:var(--panel-2); border:1px solid var(--line); border-radius:8px;
+        padding:6px 16px; font-weight:600; font-size:13px; color:var(--ink); font-variant-numeric:tabular-nums; white-space:nowrap;
+      }
+      .btn-export-top{
+        background:var(--dark); color:#fff; border-radius:9px; padding:9px 22px;
+        font-weight:700; font-size:13.5px; min-height:40px; white-space:nowrap;
+      }
+      .btn-export-top:hover{ background:#232c3d; }
+      .workbench{
+        flex:1; display:grid; grid-template-columns:302px minmax(0,1fr) 302px;
+        gap:14px; padding:14px; align-items:stretch; min-height:0;
+      }
+      .inspector, .rightpanel{
+        background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+        padding:16px 16px 22px; overflow-y:auto; max-height:calc(100vh - 105px);
+      }
+      .inspector section, .rightpanel section{ border-top:1px solid var(--line-soft); padding:16px 0 6px; }
+      .inspector section:first-child, .rightpanel section:first-child{ border-top:none; padding-top:2px; }
+      h2{
+        font-size:11px; font-weight:700; letter-spacing:.14em; text-transform:uppercase;
+        color:var(--muted); margin:0 0 12px;
+        display:flex; justify-content:space-between; align-items:baseline;
+      }
+      h2 .hint{ letter-spacing:0; text-transform:none; font-weight:400; color:var(--faint); font-size:11px; }
+      .lede{ color:var(--muted); font-size:12.5px; margin:0 0 4px; }
+      .seg{ display:flex; background:var(--panel-2); border:1px solid var(--line); border-radius:9px; padding:3px; gap:3px; }
+      .seg button{
+        flex:1; min-height:34px; border-radius:6px; padding:6px 6px;
+        color:var(--muted); font-weight:600; font-size:12.5px; white-space:nowrap;
+      }
+      .seg button[aria-pressed="true"]{ background:var(--dark); color:#fff; }
+      .seg button:not([aria-pressed="true"]):hover{ color:var(--ink); }
+      .seg.wrap{ flex-wrap:wrap; }
+      .seg.wrap button{ flex:1 1 30%; }
+      .chips{ display:flex; flex-wrap:wrap; gap:6px; }
+      .chips button{
+        min-height:34px; border:1px solid var(--line); border-radius:999px; background:var(--panel);
+        color:var(--muted); font-size:12.5px; font-weight:600; padding:6px 12px;
+      }
+      .chips button:hover{ color:var(--ink); border-color:var(--faint); }
+      .type-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+      .type-grid button{
+        min-height:44px; border:1px solid var(--line); border-radius:8px; background:var(--panel);
+        color:var(--muted); font-size:11.5px; font-weight:600; padding:6px 2px; line-height:1.2;
+      }
+      .type-grid button:hover{ border-color:var(--dark); color:var(--ink); }
+      .type-grid button[aria-pressed="true"]{ background:var(--dark); color:#fff; border-color:var(--dark); }
+      .ctl{ margin-bottom:14px; }
+      .ctl-head{ display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; gap:10px; }
+      .ctl-head label{ font-size:13px; font-weight:600; color:var(--ink); }
+      .ctl-head output, .ctl-head .valbox{
+        font-size:12.5px; color:var(--ink); font-variant-numeric:tabular-nums; font-weight:600;
+        border:1px solid var(--line); border-radius:6px; background:var(--panel-2); padding:2px 9px; min-width:44px; text-align:center;
+      }
+      input[type="range"]{ width:100%; accent-color:var(--dark); height:26px; margin:0; cursor:pointer; }
+      .toggle{
+        display:flex; align-items:center; gap:9px;
+        border:1px solid var(--line); border-radius:8px; background:var(--panel);
+        padding:8px 12px; min-height:42px; cursor:pointer; font-weight:600; font-size:13px; color:var(--ink);
+      }
+      .toggle input{ width:18px; height:18px; accent-color:var(--dark); flex:0 0 auto; cursor:pointer; }
+      .swatch-grid{ display:grid; grid-template-columns:repeat(5,1fr); gap:10px 8px; margin-bottom:14px; }
+      .swatch{ display:flex; flex-direction:column; align-items:center; gap:5px; padding:0; min-height:0; }
+      .swatch .sw{
+        width:100%; aspect-ratio:1/1; max-width:52px; border-radius:9px; border:1px solid var(--line); display:block;
+      }
+      .swatch.active .sw{ box-shadow:0 0 0 2px var(--panel), 0 0 0 4px var(--dark); }
+      .swatch .sw-name{ font-size:10.5px; color:var(--muted); font-weight:600; text-align:center; line-height:1.15; }
+      .color-row{ display:flex; gap:8px; align-items:stretch; margin-bottom:10px; }
+      .color-row .cr-label{ flex:0 0 64px; font-size:12.5px; font-weight:600; color:var(--ink); align-self:center; }
+      input[type="color"]{
+        width:52px; min-height:40px; padding:3px; border:1px solid var(--line);
+        border-radius:8px; background:var(--panel); cursor:pointer; flex:0 0 auto;
+      }
+      .color-row input[type="text"]{
+        flex:1; min-width:0; background:var(--panel); border:1px solid var(--line);
+        border-radius:8px; color:var(--ink); padding:8px 12px; font:inherit; font-variant-numeric:tabular-nums;
+      }
+      .field{ margin-bottom:12px; }
+      .field label{ display:block; font-size:12.5px; font-weight:600; margin-bottom:5px; color:var(--ink); }
+      .field input[type="text"], .field textarea, .field select{
+        width:100%; background:var(--panel); border:1px solid var(--line);
+        border-radius:8px; color:var(--ink); padding:9px 12px; font:inherit;
+      }
+      .field textarea{ resize:vertical; min-height:52px; }
+      .btn{
+        min-height:42px; border-radius:8px; font-weight:700; font-size:13px;
+        border:1px solid var(--line); background:var(--panel); color:var(--ink); padding:9px 10px;
+      }
+      .btn:hover{ border-color:var(--dark); }
+      .btn.primary{ background:var(--dark); border-color:var(--dark); color:#fff; }
+      .btn.primary:hover{ background:#232c3d; color:#fff; }
+      .btn-row{ display:flex; gap:8px; }
+      .btn-row .btn{ flex:1; }
+      .export-note{ color:var(--faint); font-size:11.5px; margin:8px 0 0; }
+      .warn-note{ color:#b3402a; font-size:12px; font-weight:600; margin:8px 0 0; }
+      button:disabled{ opacity:.55; cursor:wait; }
+      .prompt-sec textarea{
+        width:100%; background:var(--panel); border:1px solid var(--line); border-radius:8px;
+        color:var(--ink); padding:9px 12px; font:inherit; resize:vertical; min-height:64px;
+      }
+      .prompt-sec textarea:focus{ border-color:var(--dark); outline:none; }
+      .prompt-status{ font-size:12.5px; margin:10px 0 2px; min-height:1.2em; color:var(--muted); }
+      .prompt-status.ok{ color:#2e7d32; }
+      .prompt-status.err{ color:#c0392b; }
+      .parse-chips{ display:none; flex-wrap:wrap; gap:5px; margin-top:10px; }
+      .parse-chips.show{ display:flex; }
+      .parse-chips .chip{
+        font-size:11.5px; font-weight:600; padding:4px 10px; border-radius:999px;
+        border:1px solid var(--dark); color:var(--ink); background:var(--panel-2);
+      }
+      .parse-chips .chip.unknown{ border-color:#b3543f; color:#b3402a; background:rgba(179,84,63,.10); }
+      .parse-chips .chip-label{ font-size:11px; color:var(--faint); align-self:center; margin-right:2px; }
+      .stage{
+        min-width:0; display:flex; flex-direction:column; align-items:center;
+        overflow-y:auto; max-height:calc(100vh - 105px); padding:4px 6px 10px;
+      }
+      .stage-head{
+        width:100%; max-width:900px; display:flex; flex-wrap:wrap; gap:6px 16px; align-items:center; margin-bottom:10px;
+      }
+      .artboard-label{ font-size:12px; color:var(--muted); font-weight:600; letter-spacing:.06em; text-transform:uppercase; }
+      .stage-note{ color:var(--faint); font-size:12px; }
+      .undo-group{ margin-left:auto; display:flex; gap:6px; }
+      .undo-group button{
+        min-height:32px; border:1px solid var(--line); background:var(--panel); border-radius:7px;
+        font-size:12.5px; font-weight:600; color:var(--ink); padding:4px 12px;
+      }
+      .undo-group button:hover:not(:disabled){ border-color:var(--dark); }
+      .undo-group button:disabled{ opacity:.4; cursor:default; }
+      .btn-3d{
+        min-height:32px; border:1px solid var(--dark); background:var(--dark); color:#fff; border-radius:7px;
+        font-size:12.5px; font-weight:700; padding:4px 14px;
+      }
+      .btn-3d:hover{ background:#232c3d; }
+      .canvas-wrap{ margin:0 auto; width:100%; max-width:760px; }
+      .canvas-frame{
+        position:relative; width:100%;
+        border:1px solid var(--line); border-radius:6px; overflow:hidden; background:#fff;
+        box-shadow:0 2px 14px rgba(19,26,38,.10);
+      }
+      #stageSvg{ display:block; width:100%; height:100%; touch-action:none; }
+      #stageSvg .layer-hit{ cursor:grab; }
+      #stageSvg .layer-hit.locked{ cursor:default; }
+      #stageSvg .layer-hit:active{ cursor:grabbing; }
+      #selHandle{ cursor:nwse-resize; }
+      .zoombar{
+        margin:14px auto 0; display:flex; align-items:center; gap:4px;
+        background:var(--panel); border:1px solid var(--line); border-radius:9px; padding:4px 10px;
+        box-shadow:0 1px 6px rgba(19,26,38,.07); font-variant-numeric:tabular-nums;
+      }
+      .zoombar button{ min-height:30px; min-width:32px; border-radius:6px; font-size:13px; font-weight:700; color:var(--ink); padding:2px 8px; }
+      .zoombar button:hover{ background:var(--panel-2); }
+      .zoombar button[aria-pressed="true"]{ background:var(--dark); color:#fff; }
+      .zoombar .zb-sep{ width:1px; height:18px; background:var(--line); margin:0 8px; }
+      .zoombar .zb-size{ font-size:12.5px; color:var(--muted); }
+      .stage-foot{ color:var(--faint); font-size:12px; text-align:center; margin-top:14px; max-width:640px; }
+      .obj-list{ list-style:none; margin:0; padding:0; }
+      .obj-list li{
+        display:flex; justify-content:space-between; align-items:baseline; gap:12px;
+        padding:8px 10px; border:1px solid var(--line-soft); border-radius:8px; margin-bottom:6px;
+        background:var(--panel-2); font-size:12.5px;
+      }
+      .obj-list li .k{ color:var(--muted); font-weight:600; }
+      .obj-list li .v{ color:var(--ink); font-weight:700; font-variant-numeric:tabular-nums; text-align:right; }
+      .el-list{ list-style:none; margin:0; padding:0; }
+      .el-list li{
+        display:flex; align-items:center; gap:4px;
+        padding:6px 8px; border:1px solid var(--line-soft); border-radius:8px; margin-bottom:6px;
+        background:var(--panel-2); font-size:12.5px; cursor:pointer;
+      }
+      .el-list li.selected{ border-color:var(--dark); box-shadow:inset 0 0 0 1px var(--dark); background:var(--panel); }
+      .el-list .el-dot{ width:14px; height:14px; border-radius:4px; border:1px solid var(--line); flex:0 0 auto; }
+      .el-list .el-name{ flex:1; min-width:0; font-weight:600; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .el-list .el-act{
+        min-height:28px; min-width:26px; border-radius:6px; font-size:13px; color:var(--muted);
+        display:flex; align-items:center; justify-content:center; padding:2px 3px;
+      }
+      .el-list .el-act:hover{ background:var(--panel); color:var(--ink); }
+      .el-list .el-act.on{ color:var(--ink); background:rgba(185,127,14,.14); }
+      .el-list li.is-hidden .el-name{ color:var(--faint); text-decoration:line-through; }
+      .el-list li.is-locked .el-name{ color:var(--muted); }
+      .fmt-tabs{ display:flex; background:var(--panel-2); border:1px solid var(--line); border-radius:9px; padding:3px; gap:3px; margin-bottom:12px; }
+      .fmt-tabs button{ flex:1; min-height:36px; border-radius:6px; font-weight:700; font-size:12.5px; color:var(--muted); padding:6px 4px; }
+      .fmt-tabs button[aria-pressed="true"]{ background:var(--panel); color:var(--ink); box-shadow:0 1px 4px rgba(19,26,38,.14); }
+      .export-main{
+        width:100%; min-height:50px; border-radius:9px; background:var(--dark); color:#fff;
+        font-weight:700; font-size:14.5px; margin-top:2px;
+      }
+      .export-main:hover{ background:#232c3d; }
+      .kw-count{ font-variant-numeric:tabular-nums; font-weight:700; }
+      .kw-count.bad{ color:#b3402a; }
+      .font-results{ max-height:216px; overflow-y:auto; margin-bottom:6px; }
+      .font-results button{
+        display:flex; justify-content:space-between; align-items:baseline; gap:10px; width:100%;
+        padding:8px 10px; border:1px solid var(--line-soft); border-radius:8px; margin-bottom:6px;
+        background:var(--panel-2); font-size:13px; font-weight:600; color:var(--ink); text-align:left; min-height:38px;
+      }
+      .font-results button:hover{ border-color:var(--dark); }
+      .font-results button .fc{ font-size:11px; color:var(--muted); font-weight:600; white-space:nowrap; }
+      .file-btn{
+        display:flex; align-items:center; justify-content:center; gap:8px;
+        width:100%; min-height:42px; border:1.5px dashed #c3cad6; border-radius:8px;
+        background:var(--panel-2); color:var(--ink); font-weight:600; cursor:pointer; padding:8px 12px;
+      }
+      .file-btn:hover{ border-color:var(--dark); }
+      .refine-box{ margin-top:14px; border-top:1px dashed var(--line); padding-top:12px; }
+      .refine-box > label{ display:block; font-size:12.5px; font-weight:700; color:var(--ink); margin-bottom:6px; }
+      .refine-box > label .hint-inline{ font-weight:400; color:var(--faint); font-size:11.5px; }
+      .refine-row{ display:flex; gap:8px; }
+      .refine-row input{ flex:1; min-width:0; }
+      .refine-row .btn{ white-space:nowrap; }
+      .p3d-overlay{
+        position:fixed; inset:0; background:rgba(16,21,30,.72); z-index:60;
+        display:flex; align-items:center; justify-content:center; padding:18px;
+      }
+      .p3d-card{
+        background:var(--panel); border-radius:14px; padding:18px; max-width:940px; width:100%;
+        max-height:94vh; overflow-y:auto; text-align:center;
+      }
+      .p3d-card h3{ margin:0 0 4px; font-size:15px; color:var(--ink); }
+      .p3d-card canvas{ max-width:100%; height:auto; border-radius:8px; background:linear-gradient(180deg,#f4f6f9,#e2e7ee); }
+      @media (max-width:1180px){
+        .workbench{ grid-template-columns:272px minmax(0,1fr) 272px; }
+      }
+      @media (max-width:900px){
+        .workbench{ grid-template-columns:1fr; }
+        .stage{ order:-1; max-height:none; overflow:visible; }
+        .inspector, .rightpanel, .stage{ max-height:none; overflow:visible; box-sizing:border-box; min-width:0; width:100%; }
+        .canvas-wrap{ width:100%; }
+        .tb-sub{ display:none; }
+        .tb-chip{ display:none; }
+      }
+      @media (prefers-reduced-motion: reduce){ *{ transition:none !important; } }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <div class="tb-title">
+          <h1>Packaging Design <span>Studio</span></h1>
+          <p class="tb-sub">Prompt-first packaging designs — dieline artwork, layered, editable, stock-ready</p>
+        </div>
+        <div class="tb-chip" id="sizeChip" title="Export size at 300 DPI">2600 × 3600 px</div>
+        <button type="button" class="btn-export-top" id="topExport">Export</button>
+      </header>
+
+      <div class="workbench">
+        <!-- ================= LEFT: INSPECTOR ================= -->
+        <aside class="inspector">
+          <section class="prompt-sec" aria-labelledby="h-prompt">
+            <h2 id="h-prompt">Prompt <span class="hint">prompt first — always</span></h2>
+            <textarea id="promptText" rows="3" placeholder="e.g. premium coffee bag, brand: &quot;Ember &amp; Oak&quot;, gold on dark brown">premium coffee bag, brand: "Ember &amp; Oak", gold on dark brown</textarea>
+            <div class="btn-row" style="margin-top:10px">
+              <button type="button" class="btn primary" id="applyPrompt">Generate design</button>
+            </div>
+            <p class="prompt-status" id="promptStatus" role="status"></p>
+            <div class="parse-chips" id="parseChips" aria-live="polite"></div>
+            <div class="refine-box">
+              <label for="refineText">Refine this design <span class="hint-inline">— changes only what you name; your other edits stay</span></label>
+              <div class="refine-row">
+                <input type="text" id="refineText" placeholder="e.g. accent teal · bigger brand · make it a box" />
+                <button type="button" class="btn" id="applyRefine">Refine</button>
+              </div>
+              <p class="prompt-status" id="refineStatus" role="status"></p>
+            </div>
+            <p class="export-note">Say the product (coffee, tea, honey, soap…), the package (box, pouch, bag, jar label, bottle label, tube), put the brand in “quotes” or use brand:, name a style (minimal, premium, rustic, organic, bold, vintage) and colours (first = main panel, second = accent). Fields below win over the prompt when filled.</p>
+            <div class="chips" id="exampleChips" style="margin-top:10px"></div>
+          </section>
+
+          <section aria-labelledby="h-content">
+            <h2 id="h-content">Content <span class="hint">fields win</span></h2>
+            <div class="field">
+              <label for="fBrand">Brand name</label>
+              <input type="text" id="fBrand" />
+            </div>
+            <div class="field">
+              <label for="fProduct">Product line</label>
+              <input type="text" id="fProduct" />
+            </div>
+            <div class="field">
+              <label for="fTagline">Tagline</label>
+              <input type="text" id="fTagline" />
+            </div>
+            <div class="field">
+              <label for="fBadge">Badge text <span style="color:var(--faint); font-weight:400">(100% ORGANIC, NEW…)</span></label>
+              <input type="text" id="fBadge" />
+            </div>
+            <div class="field" style="margin-bottom:2px">
+              <label for="fInfo">Weight / volume line</label>
+              <input type="text" id="fInfo" />
+            </div>
+          </section>
+
+          <section aria-labelledby="h-design">
+            <h2 id="h-design">Package</h2>
+            <div class="field">
+              <label>Package type</label>
+              <div class="type-grid" id="pkgGrid"></div>
+            </div>
+            <div class="field">
+              <label>Product</label>
+              <div class="type-grid" id="productGrid"></div>
+            </div>
+            <div class="field">
+              <label>Style</label>
+              <div class="seg wrap" id="styleSeg" role="group" aria-label="Style">
+                <button type="button" data-style="minimal" aria-pressed="false">Minimal</button>
+                <button type="button" data-style="premium" aria-pressed="true">Premium</button>
+                <button type="button" data-style="rustic" aria-pressed="false">Rustic</button>
+                <button type="button" data-style="organic" aria-pressed="false">Organic</button>
+                <button type="button" data-style="bold" aria-pressed="false">Bold</button>
+                <button type="button" data-style="vintage" aria-pressed="false">Vintage</button>
+              </div>
+            </div>
+            <label class="toggle" style="margin-top:4px"><input type="checkbox" id="guidesToggle" checked /> Dieline fold guides</label>
+            <p class="export-note" style="margin-top:10px">Types and styles are starting points, not fixed templates — prompt, product, colours and package combine freely. The dieline is a design guide for presentation; it is not a print-shop production file.</p>
+          </section>
+
+          <section aria-labelledby="h-colours">
+            <h2 id="h-colours">Colours <span class="hint">shades derived by HSL</span></h2>
+            <div class="color-row">
+              <span class="cr-label">Panel</span>
+              <input type="color" id="cMainPick" value="#241a17" />
+              <input type="text" id="cMainHex" value="#241a17" spellcheck="false" />
+            </div>
+            <div class="color-row">
+              <span class="cr-label">Accent</span>
+              <input type="color" id="cAccentPick" value="#c9973f" />
+              <input type="text" id="cAccentHex" value="#c9973f" spellcheck="false" />
+            </div>
+            <div class="color-row">
+              <span class="cr-label">Text</span>
+              <input type="color" id="cInkPick" value="#f5ead9" />
+              <input type="text" id="cInkHex" value="#f5ead9" spellcheck="false" />
+            </div>
+            <div class="swatch-grid" id="palSwatches" style="margin-top:6px"></div>
+            <p class="export-note">Pick a swatch to set the panel colour; side panels, seals and shading are derived from it by HSL math. Or set each colour yourself — your exact hex is always used as-is.</p>
+          </section>
+
+          <section aria-labelledby="h-fonts">
+            <h2 id="h-fonts">Fonts <span class="hint">full catalogue — no limits</span></h2>
+            <div class="field">
+              <label for="fontSearch">Search all Google Fonts <span style="color:var(--faint); font-weight:400">(applies to the selected text layer)</span></label>
+              <input type="text" id="fontSearch" placeholder="Type a family name — e.g. Poppins" />
+            </div>
+            <div class="font-results" id="fontResults"></div>
+            <p class="prompt-status" id="fontStatus" role="status"></p>
+            <div class="field">
+              <label for="fontNameInput">Or load any font by name <span style="color:var(--faint); font-weight:400">(works even if the catalogue cannot load)</span></label>
+              <div class="refine-row">
+                <input type="text" id="fontNameInput" placeholder="Family name — e.g. Poppins" />
+                <button type="button" class="btn" id="loadFontName">Load font</button>
+              </div>
+            </div>
+            <label class="file-btn" for="fontUpload">Upload a font (.ttf / .otf)</label>
+            <input type="file" id="fontUpload" accept=".ttf,.otf" hidden />
+            <p class="export-note">The built-in families are favourites only. The full Google Fonts index (1,961 families) is built into this tool, so search works offline; any family loads its font file on demand and is converted to outlines for export. If a family cannot be loaded or outlined, the tool says so plainly — it never swaps in a different font silently.</p>
+          </section>
+
+          <section aria-labelledby="h-layer" id="layerSection" hidden>
+            <h2 id="h-layer">Selected layer</h2>
+            <div class="field" id="lfTextWrap">
+              <label for="lfText">Text</label>
+              <textarea id="lfText" rows="2"></textarea>
+            </div>
+            <div class="field" id="lfFontWrap">
+              <label for="lfFont">Font</label>
+              <select id="lfFont"></select>
+            </div>
+            <div class="field" id="lfWeightWrap">
+              <label for="lfWeight">Weight</label>
+              <select id="lfWeight"></select>
+            </div>
+            <div class="ctl" id="lfSizeWrap">
+              <div class="ctl-head"><label for="lfSize">Size</label><output id="lfSizeVal">100</output></div>
+              <input type="range" id="lfSize" min="20" max="1200" step="1" />
+            </div>
+            <div class="ctl" id="lfScaleWrap">
+              <div class="ctl-head"><label for="lfScale">Scale</label><output id="lfScaleVal">100%</output></div>
+              <input type="range" id="lfScale" min="30" max="300" step="1" />
+            </div>
+            <div class="ctl" id="lfSpacingWrap">
+              <div class="ctl-head"><label for="lfSpacing">Letter spacing</label><output id="lfSpacingVal">0</output></div>
+              <input type="range" id="lfSpacing" min="0" max="260" step="1" />
+            </div>
+            <div class="ctl" id="lfRotateWrap">
+              <div class="ctl-head"><label for="lfRotate">Rotate</label><output id="lfRotateVal">0°</output></div>
+              <input type="range" id="lfRotate" min="-45" max="45" step="1" />
+            </div>
+            <div class="color-row" id="lfColorWrap">
+              <span class="cr-label">Colour</span>
+              <input type="color" id="lfColorPick" value="#ffffff" />
+              <input type="text" id="lfColorHex" value="#ffffff" spellcheck="false" />
+            </div>
+            <div class="ctl">
+              <div class="ctl-head"><label for="lfOpacity">Opacity</label><output id="lfOpacityVal">100%</output></div>
+              <input type="range" id="lfOpacity" min="10" max="100" step="1" />
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn" id="lfDup">Duplicate</button>
+              <button type="button" class="btn" id="lfDelete">Delete</button>
+            </div>
+            <div class="btn-row" style="margin-top:8px">
+              <button type="button" class="btn" id="lfUp">Bring forward</button>
+              <button type="button" class="btn" id="lfDown">Send backward</button>
+            </div>
+            <label class="toggle" style="margin-top:12px"><input type="checkbox" id="lfVisible" checked /> Layer visible</label>
+            <label class="toggle" style="margin-top:8px"><input type="checkbox" id="lfLocked" /> Layer locked</label>
+          </section>
+        </aside>
+
+        <!-- ================= CENTRE: STAGE ================= -->
+        <main class="stage">
+          <div class="stage-head">
+            <span class="artboard-label" id="artLabel">Artboard — Coffee bag dieline</span>
+            <span class="stage-note">Click a layer to select · drag to move · corner handle resizes</span>
+            <span class="undo-group">
+              <button type="button" id="preview3dBtn" class="btn-3d">3D preview</button>
+              <button type="button" id="undoBtn" disabled>↩ Undo</button>
+              <button type="button" id="redoBtn" disabled>Redo ↪</button>
+            </span>
+          </div>
+          <div class="canvas-wrap" id="canvasWrap">
+            <div class="canvas-frame" id="frame" style="aspect-ratio:2600/3600">
+              <svg id="stageSvg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Packaging design preview"></svg>
+            </div>
+          </div>
+          <div class="zoombar" role="group" aria-label="Preview zoom">
+            <button type="button" data-zoom="520">S</button>
+            <button type="button" data-zoom="760" aria-pressed="true">M</button>
+            <button type="button" data-zoom="980">L</button>
+            <span class="zb-sep"></span>
+            <span class="zb-size" id="zoomSize">2600 × 3600 px · 9.4 MP</span>
+          </div>
+          <p class="stage-foot">The stage shows the flat dieline artwork — front panel, side panels and seals composed in one design. Use <b>3D preview</b> for a shaded, folded look at the same artwork. Exports are always the flat artwork.</p>
+        </main>
+
+        <!-- ================= RIGHT: LAYERS / DETAILS / META / EXPORT ================= -->
+        <aside class="rightpanel">
+          <section aria-labelledby="h-layers">
+            <h2 id="h-layers">Layers <span class="hint">top = front</span></h2>
+            <ul class="el-list" id="layerList"></ul>
+          </section>
+
+          <section aria-labelledby="h-details">
+            <h2 id="h-details">Design details</h2>
+            <ul class="obj-list" id="detailList"></ul>
+          </section>
+
+          <section aria-labelledby="h-meta">
+            <h2 id="h-meta">Stock metadata</h2>
+            <div class="field">
+              <label for="metaTitle">Title</label>
+              <input type="text" id="metaTitle" />
+            </div>
+            <div class="field">
+              <label for="metaDesc">Description</label>
+              <textarea id="metaDesc" rows="3"></textarea>
+            </div>
+            <div class="field">
+              <label for="metaKw">Keywords — <span class="kw-count" id="kwCount">0 / 45</span></label>
+              <textarea id="metaKw" rows="5"></textarea>
+            </div>
+            <button type="button" class="btn" id="kwGenBtn" style="width:100%">Regenerate metadata</button>
+            <p class="export-note">Title and keywords are embedded in the SVG. Stock sites do not read metadata from EPS files — the CSV sidecar carries the same values for upload.</p>
+          </section>
+
+          <section aria-labelledby="h-export" id="exportBlock">
+            <h2 id="h-export">Export</h2>
+            <div class="fmt-tabs" id="fmtTabs" role="group" aria-label="Export format">
+              <button type="button" data-fmt="svg" aria-pressed="true">SVG</button>
+              <button type="button" data-fmt="eps" aria-pressed="false">EPS</button>
+              <button type="button" data-fmt="png" aria-pressed="false">PNG</button>
+              <button type="button" data-fmt="csv" aria-pressed="false">CSV</button>
+            </div>
+            <div class="field">
+              <label for="fileName">File name</label>
+              <input type="text" id="fileName" value="packaging-design" />
+            </div>
+            <button type="button" class="export-main" id="exportMain">Export SVG</button>
+            <p class="export-note" id="exportNote">True vector: every letter is an outlined path — zero live text elements in the file.</p>
+            <p class="export-note"><b>Print note:</b> exports are RGB at 300 DPI. The dieline is a design guide for presentation — no print-shop production guarantee, and no CMYK separation is claimed.</p>
+            <p class="prompt-status" id="exportStatus" role="status"></p>
+          </section>
+        </aside>
+      </div>
+    </div>
+
+    <!-- ================= 3D-LOOK PREVIEW ================= -->
+    <div class="p3d-overlay" id="p3dOverlay" hidden>
+      <div class="p3d-card">
+        <h3>3D-look preview</h3>
+        <p class="export-note" style="margin:0 0 12px">This is a <b>preview visualisation</b> — the flat artwork shaded and folded on screen. It is never exported; downloads are always the flat dieline artwork.</p>
+        <canvas id="p3dCanvas" width="920" height="800"></canvas>
+        <div class="btn-row" style="margin-top:12px">
+          <button type="button" class="btn primary" id="p3dClose">Back to flat artwork</button>
+        </div>
+        <p class="prompt-status" id="p3dStatus" role="status"></p>
+      </div>
+    </div>
+
+    <script>
+      "use strict";
+      const $ = (id) => document.getElementById(id);
+      const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+      const R2 = (n) => Math.round(n * 100) / 100;
+
+      /* ---------- colour math (HSL derivation — never palette substitution) ---------- */
+      function hexToRgb(hex){
+        let h = String(hex || "").trim().replace(/^#/, "");
+        if (/^[0-9a-fA-F]{3}$/.test(h)) h = h.split("").map((c) => c + c).join("");
+        if (!/^[0-9a-fA-F]{6}$/.test(h)) return null;
+        return { r: parseInt(h.slice(0, 2), 16), g: parseInt(h.slice(2, 4), 16), b: parseInt(h.slice(4, 6), 16) };
+      }
+      function rgbToHex(r, g, b){
+        const p = (v) => clamp(Math.round(v), 0, 255).toString(16).padStart(2, "0");
+        return "#" + p(r) + p(g) + p(b);
+      }
+      function rgbToHsl(r, g, b){
+        r /= 255; g /= 255; b /= 255;
+        const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+        let h = 0, s = 0; const l = (mx + mn) / 2;
+        if (mx !== mn){
+          const d = mx - mn;
+          s = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn);
+          if (mx === r) h = (g - b) / d + (g < b ? 6 : 0);
+          else if (mx === g) h = (b - r) / d + 2;
+          else h = (r - g) / d + 4;
+          h *= 60;
+        }
+        return { h, s, l };
+      }
+      function hslToRgb(h, s, l){
+        h = ((h % 360) + 360) % 360 / 360;
+        const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+        const p = 2 * l - q;
+        const f = (t) => {
+          if (t < 0) t += 1; if (t > 1) t -= 1;
+          if (t < 1 / 6) return p + (q - p) * 6 * t;
+          if (t < 1 / 2) return q;
+          if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+          return p;
+        };
+        return s === 0 ? { r: l * 255, g: l * 255, b: l * 255 } : { r: f(h + 1 / 3) * 255, g: f(h) * 255, b: f(h - 1 / 3) * 255 };
+      }
+      function hslShift(hex, dh, ds, dl){
+        const c = hexToRgb(hex); if (!c) return hex;
+        const hsl = rgbToHsl(c.r, c.g, c.b);
+        const o = hslToRgb(hsl.h + (dh || 0), clamp(hsl.s + (ds || 0), 0, 1), clamp(hsl.l + (dl || 0), 0, 1));
+        return rgbToHex(o.r, o.g, o.b);
+      }
+      function mixHex(a, b, t){
+        const ca = hexToRgb(a), cb = hexToRgb(b);
+        if (!ca || !cb) return a;
+        return rgbToHex(ca.r + (cb.r - ca.r) * t, ca.g + (cb.g - ca.g) * t, ca.b + (cb.b - ca.b) * t);
+      }
+      function relLum(hex){
+        const c = hexToRgb(hex); if (!c) return 0;
+        const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+        return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b);
+      }
+      function inkOn(bg){ return relLum(bg) > 0.32 ? "#221d16" : "#ffffff"; }
+      function normHex(v){
+        if (!v) return null;
+        let t = String(v).trim();
+        if (!t.startsWith("#")) t = "#" + t;
+        return hexToRgb(t) ? t.toLowerCase() : null;
+      }
+
+      /* ---------- fonts: favourites (built-in) + full catalogue on demand ---------- */
+      const FONT_CDN = "https://cdn.jsdelivr.net/npm/@expo-google-fonts/";
+      function gfUrl(slug, file){ return FONT_CDN + slug + "@0.2.3/" + file; }
+      function gfUrlFallback(slug, file){ return FONT_CDN + slug + "@0.2.0/" + file; }
+      const FONT_DEFS = {
+        poppins:    { label: "Poppins", slug: "poppins", weights: { "100":"Poppins_100Thin.ttf","200":"Poppins_200ExtraLight.ttf","300":"Poppins_300Light.ttf","400":"Poppins_400Regular.ttf","500":"Poppins_500Medium.ttf","600":"Poppins_600SemiBold.ttf","700":"Poppins_700Bold.ttf","800":"Poppins_800ExtraBold.ttf","900":"Poppins_900Black.ttf" } },
+        montserrat: { label: "Montserrat", slug: "montserrat", weights: { "300":"Montserrat_300Light.ttf","400":"Montserrat_400Regular.ttf","700":"Montserrat_700Bold.ttf","900":"Montserrat_900Black.ttf" } },
+        playfair:   { label: "Playfair Display", slug: "playfair-display", weights: { "400":"PlayfairDisplay_400Regular.ttf","700":"PlayfairDisplay_700Bold.ttf","900":"PlayfairDisplay_900Black.ttf" } },
+        lora:       { label: "Lora", slug: "lora", weights: { "400":"Lora_400Regular.ttf","400i":"Lora_400Regular_Italic.ttf","700":"Lora_700Bold.ttf" } },
+        oswald:     { label: "Oswald", slug: "oswald", weights: { "400":"Oswald_400Regular.ttf","600":"Oswald_600SemiBold.ttf","700":"Oswald_700Bold.ttf" } },
+        bebas:      { label: "Bebas Neue", slug: "bebas-neue", weights: { "400":"BebasNeue_400Regular.ttf" } },
+        anton:      { label: "Anton", slug: "anton", weights: { "400":"Anton_400Regular.ttf" } },
+        pacifico:   { label: "Pacifico", slug: "pacifico", weights: { "400":"Pacifico_400Regular.ttf" } },
+        dancing:    { label: "Dancing Script", slug: "dancing-script", weights: { "400":"DancingScript_400Regular.ttf","700":"DancingScript_700Bold.ttf" } }
+      };
+      const fontCache = {};
+      const fontOT = {};
+      function fontKey(fam, weight){ return fam + "|" + weight; }
+      function cssFamily(fam, weight){ return "PkgF_" + String(fam).replace(/[^a-zA-Z0-9]/g, "_") + "_" + String(weight).replace(/[^a-zA-Z0-9]/g, "_"); }
+      function loadFont(fam, weight){
+        const def = FONT_DEFS[fam];
+        if (!def) return Promise.resolve(null);
+        const key = fontKey(fam, weight);
+        if (fontCache[key]) return fontCache[key];
+        const file = def.weights[weight] || def.weights["400"] || Object.values(def.weights)[0];
+        fontCache[key] = (async () => {
+          let buf = null;
+          for (const url of [gfUrl(def.slug, file), gfUrlFallback(def.slug, file)]){
+            try { const res = await fetch(url); if (res.ok){ buf = await res.arrayBuffer(); break; } } catch (e) { /* try next */ }
+          }
+          if (!buf) return null;
+          try {
+            const ot = opentype.parse(buf);
+            const face = new FontFace(cssFamily(fam, weight), buf);
+            await face.load();
+            document.fonts.add(face);
+            fontOT[key] = ot;
+            return ot;
+          } catch (e) { return null; }
+        })();
+        return fontCache[key];
+      }
+
+      /* ---------- full Google Fonts catalogue (embedded index, no runtime fetch) ---------- */
+      const GFONT_INDEX = ["ABeeZee:4","ADLaM Display:4","AR One Sans:4567","Abel:4","Abhaya Libre:45678","Aboreto:4","Abril Fatface:4","Abyssinica SIL:4","Aclonica:4","Acme:4","Actor:4","Adamina:4","Advent Pro:123456789","Afacad Flux:123456789","Afacad:4567","Agbalumo:4","Agdasima:47","Agrave Pro:1234567","Agu Display:4","Aguafina Script:4","Akatab:456789","Akaya Kanadaka:4","Akaya Telivigala:4","Akronim:4","Akshar:34567","Akt:123456789","Aladin:4","Alan Sans:3456789","Alata:4","Alatsi:4","Albert Sans:123456789","Aldrich:4","Alef:47","Alegreya SC:45789","Alegreya Sans SC:1345789","Alegreya Sans:1345789","Alegreya:456789","Aleo:123456789","Alex Brush:4","Alexandria:123456789","Alfa Slab One:4","Alice:4","Alien Block:4","Alike Angular:4","Alike:4","Alkalami:4","Alkatra:4567","Allan:47","Allerta Stencil:4","Allerta:4","Allison:4","Allkin:4","Allura:4","Almarai:3478","Almendra Display:4","Almendra SC:4","Almendra:47","Alumni Sans Collegiate One:4","Alumni Sans Inline One:4","Alumni Sans Pinstripe:4","Alumni Sans SC:123456789","Alumni Sans:123456789","Alyamama:3456789","Amarante:4","Amaranth:47","Amarna:1234567","Amatic SC:47","Amethysta:4","Amiko:467","Amiri Quran:4","Amiri:47","Amita:47","Anaheim:45678","Ancizar Sans:123456789","Ancizar Serif:3456789","Andada Pro:45678","Andika:47","Anek Bangla:12345678","Anek Devanagari:12345678","Anek Gujarati:12345678","Anek Gurmukhi:12345678","Anek Kannada:12345678","Anek Latin:12345678","Anek Malayalam:12345678","Anek Odia:12345678","Anek Tamil:12345678","Anek Telugu:12345678","Angkor:4","Annapurna SIL:47","Annie Use Your Telescope:4","Anonymous Pro:47","Anta:4","Antic Didone:4","Antic Slab:4","Antic:4","Anton SC:4","Anton:4","Antonio:1234567","Anuphan:1234567","Anybody:123456789","Aoboshi One:4","Arapey:4","Arbutus Slab:4","Arbutus:4","Architects Daughter:4","Archivo Black:4","Archivo Narrow:4567","Archivo:123456789","Are You Serious:4","Aref Ruqaa Ink:47","Aref Ruqaa:47","Arima:1234567","Arimo:4567","Arizonia:4","Armata:4","Arsenal SC:47","Arsenal:47","Artifika:4","Arvo:47","Arya:47","Asap Condensed:23456789","Asap Sharp:123456789","Asap:123456789","Asar:4","Asimovian:4","Asset:4","Assistant:2345678","Asta Sans:345678","Astloch:47","Asul:47","Athiti:234567","Atkinson Hyperlegible Mono:2345678","Atkinson Hyperlegible Next:2345678","Atkinson Hyperlegible:47","Atma:34567","Atomic Age:4","Aubrey:4","Audiowide:4","Autour One:4","Average Sans:4","Average:4","Averia Gruesa Libre:4","Averia Libre:347","Averia Sans Libre:347","Averia Serif Libre:347","Azeret Mono:123456789","B612 Mono:47","B612:47","BBH Bartle:4","BBH Bogle:4","BBH Hegarty:4","BIZ UDGothic:47","BIZ UDMincho:47","BIZ UDPGothic:47","BIZ UDPMincho:47","BJCree:4567","Babylonica:4","Bacasime Antique:4","Bad Script:4","Badeen Display:4","Bagel Fat One:4","Bahiana:4","Bahianita:4","Bai Jamjuree:234567","Bakbak One:4","Ballet:4","Baloo 2:45678","Baloo Bhai 2:45678","Baloo Bhaijaan 2:45678","Baloo Bhaina 2:45678","Baloo Chettan 2:45678","Baloo Da 2:45678","Baloo Paaji 2:45678","Baloo Tamma 2:45678","Baloo Tammudu 2:45678","Baloo Thambi 2:45678","Balsamiq Sans:47","Balthazar:4","Bangers:4","Barlow Condensed:123456789","Barlow Semi Condensed:123456789","Barlow:123456789","Barriecito:4","Barrio:4","Basic:4","Baskervville SC:4567","Baskervville:4567","Battambang:13479","Baumans:4","Bayon:4","Be Vietnam Pro:123456789","Beau Rivage:4","Bebas Neue:4","Beiruti:23456789","Belanosima:467","Belgrano:4","Bellefair:4","Belleza:4","Bellota Text:347","Bellota:347","BenchNine:347","Benne:4","Bentham:4","Berkshire Swash:4","Besley:456789","Betania Patmos GDL:4","Betania Patmos In GDL:4","Betania Patmos In:4","Betania Patmos:4","Beth Ellen:4","Bevan:4","BhuTuka Expanded One:4","Big Shoulders Inline:123456789","Big Shoulders Stencil:123456789","Big Shoulders:123456789","Bigelow Rules:4","Bigshot One:4","Bilbo Swash Caps:4","Bilbo:4","BioRhyme Expanded:23478","BioRhyme:2345678","Birthstone Bounce:45","Birthstone:4","Biryani:2346789","Bitcount Grid Double Ink:123456789","Bitcount Grid Double:123456789","Bitcount Grid Single Ink:123456789","Bitcount Grid Single:123456789","Bitcount Ink:123456789","Bitcount Prop Double Ink:123456789","Bitcount Prop Double:123456789","Bitcount Prop Single Ink:123456789","Bitcount Prop Single:123456789","Bitcount Single Ink:123456789","Bitcount Single:123456789","Bitcount:123456789","Bitter:123456789","Black And White Picture:4","Black Han Sans:4","Black Ops One:4","Blaka Hollow:4","Blaka Ink:4","Blaka:4","Blinker:12346789","Bodoni Moda SC:456789","Bodoni Moda:456789","Bokor:4","Boldonse:4","Bona Nova SC:47","Bona Nova:47","Bonbon:4","Bonheur Royale:4","Boogaloo:4","Borel:4","Bowlby One SC:4","Bowlby One:4","Bpmf Huninn:4","Bpmf Iansui:4","Bpmf Zihi Kai Std:4","Braah One:4","Brawler:47","Bree Serif:4","Bricolage Grotesque:2345678","Bruno Ace SC:4","Bruno Ace:4","Brygada 1918:4567","Bubblegum Sans:4","Bubbler One:4","Buda:3","Buenard:4567","Bungee Hairline:4","Bungee Inline:4","Bungee Outline:4","Bungee Shade:4","Bungee Spice:4","Bungee Tint:4","Bungee:4","Butcherman:4","Butterfly Kids:4","Bytesized:4","Caacupe One:4","Cabin Condensed:4567","Cabin Sketch:47","Cabin:4567","Cactus Classical Serif:4","Caesar Dressing:4","Cagliostro:4","Cairo Play:23456789","Cairo:23456789","Cal Sans:4","Caladea:47","Calistoga:4","Calligraffitti:4","Cambay:47","Cambo:4","Candal:4","Cantarell:47","Cantata One:4","Cantora One:4","Caprasimo:4","Capriola:4","Caramel:4","Carattere:4","Cardo:47","Carlito:47","Carme:4","Carrois Gothic SC:4","Carrois Gothic:4","Carter One:4","Cascadia Code:234567","Cascadia Mono:234567","Castoro Titling:4","Castoro:4567","Catamaran:123456789","Caudex:47","Cause:123456789","Caveat Brush:4","Caveat:4567","Cedarville Cursive:4","Ceviche One:4","Chakra Petch:34567","Changa One:4","Changa:2345678","Chango:4","Charis SIL:47","Charm:47","Charmonman:47","Chathura:13478","Chau Philomene One:4","Chela One:4","Chelsea Market:4","Chenla:4","Cherish:4","Cherry Bomb One:4","Cherry Cream Soda:4","Cherry Swash:47","Chewy:4","Chicle:4","Chilanka:4","Chiron GoRound TC:23456789","Chiron Hei HK:23456789","Chiron Sung HK:23456789","Chivo Mono:123456789","Chivo:123456789","Chocolate Classical Sans:4","Chokokutai:4","Chonburi:4","Cinzel Decorative:479","Cinzel:456789","Clarity City:123456789","Clicker Script:4","Climate Crisis:4","Coda:48","Codystar:34","Coiny:4","Combo:4","Comfortaa:34567","Comforter Brush:4","Comforter:4","Comic Neue:347","Comic Relief:47","Coming Soon:4","Comme:123456789","Commissioner:123456789","Concert One:4","Condiment:4","Content:47","Contrail One:4","Convergence:4","Cookie:4","Copse:4","Coral Pixels:4","Corben:47","Corinthia:47","Cormorant Garamond:34567","Cormorant Infant:34567","Cormorant SC:34567","Cormorant Unicase:34567","Cormorant Upright:34567","Cormorant:34567","Cossette Texte:47","Cossette Titre:47","Courgette:4","Courier Prime:47","Cousine:47","Coustard:49","Covered By Your Grace:4","Crafty Girls:4","Creepster:4","Crete Round:4","Crimson Pro:23456789","Crimson Text:467","Croissant One:4","Crushed:4","Cuprum:4567","Cute Font:4","Cutive Mono:4","Cutive:4","DM Mono:345","DM Sans:123456789","DM Serif Display:4","DM Serif Text:4","Dai Banna SIL:34567","Damion:4","Dancing Script:4567","Danfo:4","Dangrek:4","Darker Grotesque:3456789","Darumadrop One:4","Datatype:123456789","David Libre:457","Dawning of a New Day:4","Days One:4","Dekko:4","Dela Gothic One:4","Delicious Handrawn:4","Delius Swash Caps:4","Delius Unicase:47","Delius:4","Della Respira:4","Denk One:4","Devonshire:4","Dhurjati:4","Didact Gothic:4","Diphylleia:4","Diplomata SC:4","Diplomata:4","Do Hyeon:4","Dokdo:4","Domine:4567","Donegal One:4","Dongle:347","Doppio One:4","Dorsa:4","Dosis:2345678","DotGothic16:4","Doto:123456789","Dr Sugiyama:4","Duru Sans:4","DynaPuff:4567","Dynalight:4","EB Garamond:45678","Eagle Lake:4","East Sea Dokdo:4","Eater:4","Economica:47","Eczar:45678","Edu AU VIC WA NT Arrows:4567","Edu AU VIC WA NT Dots:4567","Edu AU VIC WA NT Guides:4567","Edu AU VIC WA NT Hand:4567","Edu AU VIC WA NT Pre:4567","Edu NSW ACT Cursive:4567","Edu NSW ACT Foundation:4567","Edu NSW ACT Hand Pre:4567","Edu QLD Beginner:4567","Edu QLD Hand:4567","Edu SA Beginner:4567","Edu SA Hand:4567","Edu TAS Beginner:4567","Edu VIC WA NT Beginner:4567","Edu VIC WA NT Hand Pre:4567","Edu VIC WA NT Hand:4567","El Messiri:4567","Electrolize:4","Elms Sans:123456789","Elsie Swash Caps:49","Elsie:49","Emblema One:4","Emilys Candy:4","Encode Sans Condensed:123456789","Encode Sans Expanded:123456789","Encode Sans SC:123456789","Encode Sans Semi Condensed:123456789","Encode Sans Semi Expanded:123456789","Encode Sans:123456789","Engagement:4","Englebert:4","Enriqueta:4567","Ephesis:4","Epilogue:123456789","Epunda Sans:3456789","Epunda Slab:3456789","Erica One:4","Esteban:4","Estedad:123456789","Estonia:4","Euphoria Script:4","Ewert:4","Exile:4","Exo 2:123456789","Exo:123456789","Expletus Sans:4567","Explora:4","Faculty Glyphic:4","Fahkwang:234567","Familjen Grotesk:4567","Fanwood Text:4","Farro:3457","Farsan:4","Fascinate Inline:4","Fascinate:4","Faster One:4","Fasthand:4","Fauna One:4","Faustina:345678","Federant:4","Federo:4","Felipa:4","Fenix:4","Festive:4","Figtree:3456789","Finger Paint:4","Finlandica Headline:123456789","Finlandica Text:123456789","Fira Code:34567","Fira Mono:457","Fira Sans Condensed:123456789","Fira Sans Extra Condensed:123456789","Fira Sans:123456789","Firjar:12345678","Fjalla One:4","Fjord One:4","Flamenco:34","Flavors:4","Fleur De Leah:4","Flow Block:4","Flow Circular:4","Flow Rounded:4","Foldit:123456789","Fondamento:4","Fontdiner Swanky:4","Forum:4","Fragment Mono:4","Francois One:4","Frank Ruhl Libre:3456789","Fraunces:123456789","Freckle Face:4","Fredericka the Great:4","Fredoka:34567","Freehand:4","Freeman:4","Fresca:4","Frijole:4","Fruktur:4","Fugaz One:4","Fuggles:4","Funnel Display:345678","Funnel Sans:345678","Fustat:2345678","Fuzzy Bubbles:47","GFS Didot:4","GFS Neohellenic:47","Ga Maamli:4","Gabarito:456789","Gabriela:4","Gaegu:347","Gafata:4","Gajraj One:4","Galada:4","Galdeano:4","Galindo:4","Gamja Flower:4","Gantari:123456789","Gasoek One:4","Gayathri:147","Geist Mono:123456789","Geist Pixel:4","Geist:123456789","Gelasio:4567","Gemunu Libre:2345678","Genos:123456789","Gentium Book Plus:47","Gentium Plus:47","Geo:4","Geologica:123456789","Geom:3456789","Geomini:2345678","Georama:123456789","Geostar Fill:4","Geostar:4","Germania One:4","Gideon Roman:4","Gidole:4","Gidugu:4","Gilda Display:4","Girassol:4","Give You Glory:4","Glass Antiqua:4","Glegoo:47","Gloock:4","Gloria Hallelujah:4","Glory:12345678","Gluten:123456789","Goblin One:4","Gochi Hand:4","Goldman:47","Golos Text:456789","Google Sans Code:345678","Google Sans Flex:123456789","Google Sans:4567","Gorditas:47","Gothic A1:123456789","Gotu:4","Goudy Bookletter 1911:4","Gowun Batang:47","Gowun Dodum:4","Graduate:4","Grand Hotel:4","Grandiflora One:4","Grandstander:123456789","Grape Nuts:4","Gravitas One:4","Great Vibes:4","Grechen Fuemen:4","Grenze Gotisch:123456789","Grenze:123456789","Grey Qo:4","Griffy:4","Gruppo:4","Gudea:47","Gugi:4","Gulzar:4","Gupter:457","Gurajada:4","Gveret Levin:4","Gwendolyn:47","Habibi:4","Hachi Maru Pop:4","Hahmlet:123456789","Halant:34567","Hammersmith One:4","Hanalei Fill:4","Hanalei:4","Handjet:123456789","Handlee:4","Hanken Grotesk:123456789","Hanuman:123456789","Happy Monkey:4","Harmattan:4567","Headland One:4","Hedvig Letters Sans:4","Hedvig Letters Serif:4","Heebo:123456789","Henny Penny:4","Hepta Slab:123456789","Herr Von Muellerhoff:4","Hi Melody:4","Hibur Mono:4","Hina Mincho:4","Hind Guntur:34567","Hind Madurai:34567","Hind Mysuru:34567","Hind Siliguri:34567","Hind Vadodara:34567","Hind:34567","Holtwood One SC:4","Homemade Apple:4","Homenaje:4","Honk:4","Host Grotesk:345678","Hubballi:4","Hubot Sans:23456789","Huninn:4","Hurricane:4","IBM Plex Mono:1234567","IBM Plex Sans Arabic:1234567","IBM Plex Sans Condensed:1234567","IBM Plex Sans Devanagari:1234567","IBM Plex Sans Hebrew:1234567","IBM Plex Sans JP:1234567","IBM Plex Sans KR:1234567","IBM Plex Sans Thai Looped:1234567","IBM Plex Sans Thai:1234567","IBM Plex Sans:1234567","IBM Plex Serif:1234567","IM Fell DW Pica SC:4","IM Fell DW Pica:4","IM Fell Double Pica SC:4","IM Fell Double Pica:4","IM Fell English SC:4","IM Fell English:4","IM Fell French Canon SC:4","IM Fell French Canon:4","IM Fell Great Primer SC:4","IM Fell Great Primer:4","Iansui:4","Ibarra Real Nova:4567","Iceberg:4","Iceland:4","Idiqlat:234","Imbue:123456789","Imperial Script:4","Imprima:4","Inclusive Sans:34567","Inconsolata:23456789","Inder:4","Indie Flower:4","Ingrid Darling:4","Inika:47","Inknut Antiqua:3456789","Inria Sans:347","Inria Serif:347","Inspiration:4","Instrument Sans:4567","Instrument Serif:4","Intel One Mono:34567","Inter Tight:123456789","Inter:123456789","Iosevka Charon Mono:3457","Iosevka Charon:3457","Irish Grover:4","Island Moments:4","Isometra:4","Istok Web:47","Italiana:4","Italianno:4","Itim:4","Jacquard 12 Charted:4","Jacquard 12:4","Jacquard 24 Charted:4","Jacquard 24:4","Jacquarda Bastarda 9 Charted:4","Jacquarda Bastarda 9:4","Jacques Francois Shadow:4","Jacques Francois:4","Jaini Purva:4","Jaini:4","Jaldi:47","Jaro:4","Jersey 10 Charted:4","Jersey 10:4","Jersey 15 Charted:4","Jersey 15:4","Jersey 20 Charted:4","Jersey 20:4","Jersey 25 Charted:4","Jersey 25:4","JetBrains Mono:12345678","Jim Nightshade:4","Joan:4","Jockey One:4","Jolly Lodger:4","Jomhuria:4","Jomolhari:4","Josefin Sans:1234567","Josefin Slab:1234567","Jost:123456789","Joti One:4","Jua:4","Judson:47","Julee:4","Julius Sans One:4","Junge:4","Jura:34567","Just Another Hand:4","Just Me Again Down Here:4","K2D:12345678","Kablammo:4","Kadwa:47","Kaisei Decol:457","Kaisei HarunoUmi:457","Kaisei Opti:457","Kaisei Tokumin:4578","Kalam:347","Kalnia Glaze:1234567","Kalnia:1234567","Kameron:4567","Kanchenjunga:4567","Kanit:123456789","Kantumruy Pro:1234567","Kapakana:34","Karantina:347","Karla Tamil Inclined:47","Karla Tamil Upright:47","Karla:2345678","Karma:34567","Katibeh:4","Kaushan Script:4","Kavivanar:4","Kavoon:4","Kay Pho Du:4567","Kdam Thmor Pro:4","Keania One:4","Kedebideri:456789","Kelly Slab:4","Kenia:4","Khand:34567","Khmer:4","Khula:34678","Kings:4","Kirang Haerang:4","Kite One:4","Kiwi Maru:345","Klee One:46","Knewave:4","KoHo:234567","Kodchasan:234567","Kode Mono:4567","Koh Santepheap:13479","Kolker Brush:4","Konkhmer Sleokchher:4","Kosugi Maru:4","Kosugi:4","Kotta One:4","Koulen:4","Kranky:4","Kreon:34567","Kripa:123456789","Kristi:4","Krona One:4","Krub:234567","Kufam:456789","Kulim Park:23467","Kumar One Outline:4","Kumar One:4","Kumbh Sans:123456789","Kurale:4","LINE Seed JP:1478","LXGW Marker Gothic:4","LXGW WenKai Mono TC:347","LXGW WenKai TC:347","La Belle Aurore:4","Labrada:123456789","Lacquer:4","Laila:34567","Lakki Reddy:4","Lalezar:4","Lancelot:4","Langar:4","Lateef:2345678","Lato:13479","Lavishly Yours:4","League Gothic:4","League Script:4","League Spartan:123456789","Leckerli One:4","Ledger:4","Lekton:47","Lemon:4","Lemonada:34567","Lexend Deca:123456789","Lexend Exa:123456789","Lexend Giga:123456789","Lexend Mega:123456789","Lexend Peta:123456789","Lexend Tera:123456789","Lexend Zetta:123456789","Lexend:123456789","Libertinus Keyboard:4","Libertinus Math:4","Libertinus Mono:4","Libertinus Sans:47","Libertinus Serif Display:4","Libertinus Serif:467","Libre Barcode 128 Text:4","Libre Barcode 128:4","Libre Barcode 39 Extended Text:4","Libre Barcode 39 Extended:4","Libre Barcode 39 Text:4","Libre Barcode 39:4","Libre Barcode EAN13 Text:4","Libre Baskerville:4567","Libre Bodoni:4567","Libre Caslon Condensed:4567","Libre Caslon Display:4","Libre Caslon Text:47","Libre Franklin:123456789","Licorice:4","Life Savers:478","Lilex:1234567","Lilita One:4","Lily Script One:4","Limelight:4","Linden Hill:4","Linefont:123456789","Lisu Bosa:23456789","Liter:4","Literata:23456789","Liu Jian Mao Cao:4","Livvic:12345679","Lobster Two:47","Lobster:4","Londrina Outline:4","Londrina Shadow:4","Londrina Sketch:4","Londrina Solid:1349","Long Cang:4","Lora:4567","Love Light:4","Love Ya Like A Sister:4","Loved by the King:4","Lovers Quarrel:4","Luckiest Guy:4","Lugrasimo:4","Lumanosimo:4","Lunasima:47","Lusitana:47","Lustria:4","Luxurious Roman:4","Luxurious Script:4","M PLUS 1 Code:1234567","M PLUS 1:123456789","M PLUS 1p:1345789","M PLUS 2:123456789","M PLUS Code Latin:1234567","M PLUS Rounded 1c:1345789","M PLUS U:123456789","Ma Shan Zheng:4","Macondo Swash Caps:4","Macondo:4","Mada:23456789","Madimi One:4","Magra:47","Maiden Orange:4","Maitree:234567","Major Mono Display:4","Mako:4","Mali:234567","Mallanna:4","Maname:4","Mandali:4","Manjari:147","Manrope:2345678","Mansalva:4","Manuale:345678","Manufacturing Consent:4","Marcellus SC:4","Marcellus:4","Marck Script:4","Margarine:4","Marhey:34567","Markazi Text:4567","Marko One:4","Marmelad:4","Martel Sans:2346789","Martel:2346789","Martian Mono:12345678","Marvel:47","Matangi:3456789","Mate SC:4","Mate:4","Matemasie:4","Maven Pro:456789","McLaren:4","Mea Culpa:4","Meddon:4","MedievalSharp:4","Medula One:4","Meera Inimai:4","Megrim:4","Meie Script:4","Menbere:1234567","Meow Script:4","Merienda:3456789","Merriweather Sans:345678","Merriweather:3456789","Metal Mania:4","Metal:4","Metamorphous:4","Metrophobic:4","Michroma:4","Micro 5 Charted:4","Micro 5:4","Milonga:4","Miltonian Tattoo:4","Miltonian:4","Mina:47","Mingzat:4","Miniver:4","Miranda Sans:4567","Miriam Libre:4567","Mirza:4567","Miss Fajardose:4","Mitr:234567","Mochiy Pop One:4","Mochiy Pop P One:4","Modak:4","Modern Antiqua:4","Moderustic:345678","Mogra:4","Mohave:34567","Moirai One:4","Molengo:4","Molle:4","Momo Signature:4","Momo Trust Display:4","Momo Trust Sans:2345678","Mona Sans:23456789","Monda:4567","Monofett:4","Monomakh:4","Monomaniac One:4","Monoton:4","Monsieur La Doulaise:4","Montaga:4","Montagu Slab:1234567","MonteCarlo:4","Montenegrin Gothic One:4","Montez:4","Montserrat Alternates:123456789","Montserrat Underline:123456789","Montserrat:123456789","Moo Lah Lah:4","Mooli:4","Moon Dance:4","Moul:4","Moulpali:4","Mountains of Christmas:47","Mouse Memoirs:4","Mozilla Headline:234567","Mozilla Text:234567","Mr Bedfort:4","Mr Dafoe:4","Mr De Haviland:4","Mrs Saint Delafield:4","Mrs Sheppards:4","Ms Madi:4","Mukta Mahee:2345678","Mukta Malar:2345678","Mukta Vaani:2345678","Mukta:2345678","Mulish:23456789","Murecho:123456789","MuseoModerno:123456789","My Soul:4","Mynerve:4","Mystery Quest:4","NTR:4","Nabla:4","Namdhinggo:45678","Nanum Brush Script:4","Nanum Gothic Coding:47","Nanum Gothic:478","Nanum Myeongjo:478","Nanum Pen Script:4","Narnoor:45678","Nata Sans:123456789","National Park:2345678","Neonderthaw:4","Nerko One:4","Neucha:4","Neuton:23478","New Amsterdam:4","New Rocker:4","New Tegomin:4","News Cycle:47","Newsreader:2345678","Niconne:4","Niramit:234567","Nixie One:4","Nobile:457","Nokora:123456789","Norican:4","Nosifer:4","Notable:4","Nothing You Could Do:4","Noticia Text:47","Noto Color Emoji:4","Noto Emoji:34567","Noto Kufi Arabic:123456789","Noto Music:4","Noto Naskh Arabic:4567","Noto Nastaliq Urdu:4567","Noto Rashi Hebrew:123456789","Noto Sans Adlam Unjoined:4567","Noto Sans Adlam:4567","Noto Sans Anatolian Hieroglyphs:4","Noto Sans Arabic:123456789","Noto Sans Armenian:123456789","Noto Sans Avestan:4","Noto Sans Balinese:4567","Noto Sans Bamum:4567","Noto Sans Bassa Vah:4567","Noto Sans Batak:4","Noto Sans Bengali:123456789","Noto Sans Bhaiksuki:4","Noto Sans Brahmi:4","Noto Sans Buginese:4","Noto Sans Buhid:4","Noto Sans Canadian Aboriginal:123456789","Noto Sans Carian:4","Noto Sans Caucasian Albanian:4","Noto Sans Chakma:4","Noto Sans Cham:123456789","Noto Sans Cherokee:123456789","Noto Sans Chorasmian:4","Noto Sans Coptic:4","Noto Sans Cuneiform:4","Noto Sans Cypriot:4","Noto Sans Cypro Minoan:4","Noto Sans Deseret:4","Noto Sans Devanagari:123456789","Noto Sans Display:123456789","Noto Sans Duployan:47","Noto Sans Egyptian Hieroglyphs:4","Noto Sans Elbasan:4","Noto Sans Elymaic:4","Noto Sans Ethiopic:123456789","Noto Sans Georgian:123456789","Noto Sans Glagolitic:4","Noto Sans Gothic:4","Noto Sans Grantha:4","Noto Sans Gujarati:123456789","Noto Sans Gunjala Gondi:4567","Noto Sans Gurmukhi:123456789","Noto Sans HK:123456789","Noto Sans Hanifi Rohingya:4567","Noto Sans Hanunoo:4","Noto Sans Hatran:4","Noto Sans Hebrew:123456789","Noto Sans Imperial Aramaic:4","Noto Sans Indic Siyaq Numbers:4","Noto Sans Inscriptional Pahlavi:4","Noto Sans Inscriptional Parthian:4","Noto Sans JP:123456789","Noto Sans Javanese:4567","Noto Sans KR:123456789","Noto Sans Kaithi:4","Noto Sans Kannada:123456789","Noto Sans Kawi:4567","Noto Sans Kayah Li:4567","Noto Sans Kharoshthi:4","Noto Sans Khmer:123456789","Noto Sans Khojki:4","Noto Sans Khudawadi:4","Noto Sans Lao Looped:123456789","Noto Sans Lao:123456789","Noto Sans Lepcha:4","Noto Sans Limbu:4","Noto Sans Linear A:4","Noto Sans Linear B:4","Noto Sans Lisu:4567","Noto Sans Lycian:4","Noto Sans Lydian:4","Noto Sans Mahajani:4","Noto Sans Malayalam:123456789","Noto Sans Mandaic:4","Noto Sans Manichaean:4","Noto Sans Marchen:4","Noto Sans Masaram Gondi:4","Noto Sans Math:4","Noto Sans Mayan Numerals:4","Noto Sans Medefaidrin:4567","Noto Sans Meetei Mayek:123456789","Noto Sans Mende Kikakui:4","Noto Sans Meroitic:4","Noto Sans Miao:4","Noto Sans Modi:4","Noto Sans Mongolian:4","Noto Sans Mono:123456789","Noto Sans Mro:4","Noto Sans Multani:4","Noto Sans Myanmar:123456789","Noto Sans NKo Unjoined:4567","Noto Sans NKo:4","Noto Sans Nabataean:4","Noto Sans Nag Mundari:4567","Noto Sans Nandinagari:4","Noto Sans New Tai Lue:4567","Noto Sans Newa:4","Noto Sans Nushu:4","Noto Sans Ogham:4","Noto Sans Ol Chiki:4567","Noto Sans Old Hungarian:4","Noto Sans Old Italic:4","Noto Sans Old North Arabian:4","Noto Sans Old Permic:4","Noto Sans Old Persian:4","Noto Sans Old Sogdian:4","Noto Sans Old South Arabian:4","Noto Sans Old Turkic:4","Noto Sans Oriya:123456789","Noto Sans Osage:4","Noto Sans Osmanya:4","Noto Sans Pahawh Hmong:4","Noto Sans Palmyrene:4","Noto Sans Pau Cin Hau:4","Noto Sans PhagsPa:4","Noto Sans Phoenician:4","Noto Sans Psalter Pahlavi:4","Noto Sans Rejang:4","Noto Sans Runic:4","Noto Sans SC:123456789","Noto Sans Samaritan:4","Noto Sans Saurashtra:4","Noto Sans Sharada:4","Noto Sans Shavian:4","Noto Sans Siddham:4","Noto Sans SignWriting:4","Noto Sans Sinhala:123456789","Noto Sans Sogdian:4","Noto Sans Sora Sompeng:4567","Noto Sans Soyombo:4","Noto Sans Sundanese:4567","Noto Sans Sunuwar:4","Noto Sans Syloti Nagri:4","Noto Sans Symbols 2:4","Noto Sans Symbols:123456789","Noto Sans Syriac Eastern:123456789","Noto Sans Syriac Western:123456789","Noto Sans Syriac:123456789","Noto Sans TC:123456789","Noto Sans Tagalog:4","Noto Sans Tagbanwa:4","Noto Sans Tai Le:4","Noto Sans Tai Tham:4567","Noto Sans Tai Viet:4","Noto Sans Takri:4","Noto Sans Tamil Supplement:4","Noto Sans Tamil:123456789","Noto Sans Tangsa:4567","Noto Sans Telugu:123456789","Noto Sans Thaana:123456789","Noto Sans Thai Looped:123456789","Noto Sans Thai:123456789","Noto Sans Tifinagh:4","Noto Sans Tirhuta:4","Noto Sans Ugaritic:4","Noto Sans Vai:4","Noto Sans Vithkuqi:4567","Noto Sans Wancho:4","Noto Sans Warang Citi:4","Noto Sans Yi:4","Noto Sans Zanabazar Square:4","Noto Sans:123456789","Noto Serif Ahom:4","Noto Serif Armenian:123456789","Noto Serif Balinese:4","Noto Serif Bengali:123456789","Noto Serif Devanagari:123456789","Noto Serif Display:123456789","Noto Serif Dives Akuru:4","Noto Serif Dogra:4","Noto Serif Ethiopic:123456789","Noto Serif Georgian:123456789","Noto Serif Grantha:4","Noto Serif Gujarati:123456789","Noto Serif Gurmukhi:123456789","Noto Serif HK:23456789","Noto Serif Hebrew:123456789","Noto Serif Hentaigana:23456789","Noto Serif JP:23456789","Noto Serif KR:23456789","Noto Serif Kannada:123456789","Noto Serif Khitan Small Script:4","Noto Serif Khmer:123456789","Noto Serif Khojki:4567","Noto Serif Lao:123456789","Noto Serif Makasar:4","Noto Serif Malayalam:123456789","Noto Serif Myanmar:123456789","Noto Serif NP Hmong:4567","Noto Serif Old Uyghur:4","Noto Serif Oriya:4567","Noto Serif Ottoman Siyaq:4","Noto Serif SC:23456789","Noto Serif Sinhala:123456789","Noto Serif TC:23456789","Noto Serif Tamil:123456789","Noto Serif Tangut:4","Noto Serif Telugu:123456789","Noto Serif Thai:123456789","Noto Serif Tibetan:123456789","Noto Serif Todhri:4","Noto Serif Toto:4567","Noto Serif Vithkuqi:4567","Noto Serif Yezidi:4567","Noto Serif:123456789","Noto Traditional Nushu:34567","Noto Znamenny Musical Notation:4","Nova Cut:4","Nova Flat:4","Nova Mono:4","Nova Oval:4","Nova Round:4","Nova Script:4","Nova Slim:4","Nova Square:4","Numans:4","Nunito Sans:23456789","Nunito:23456789","Nuosu SIL:4","Odibee Sans:4","Odor Mean Chey:4","Offside:4","Oi:4","Ojuju:2345678","Old Standard TT:47","Oldenburg:4","Ole:4","Oleo Script Swash Caps:47","Oleo Script:47","Onest:123456789","Oooh Baby:4","Open Sans:345678","Oranienbaum:4","Orbit:4","Orbitron:456789","Oregano:4","Orelega One:4","Orienta:4","Original Surfer:4","Oswald:234567","Outfit:123456789","Over the Rainbow:4","Overlock SC:4","Overlock:479","Overpass Mono:34567","Overpass:123456789","Ovo:4","Oxanium:2345678","Oxygen Mono:4","Oxygen:347","PT Mono:4","PT Sans Caption:47","PT Sans Narrow:47","PT Sans:47","PT Serif Caption:4","PT Serif:47","Pacifico:4","Padauk:47","Padyakke Expanded One:4","Palanquin Dark:4567","Palanquin:1234567","Palette Mosaic:4","Pangolin:4","Paprika:4","Parastoo:4567","Parisienne:4","Parkinsans:345678","Passero One:4","Passion One:479","Passions Conflict:4","Pathway Extreme:123456789","Pathway Gothic One:4","Patrick Hand SC:4","Patrick Hand:4","Pattaya:4","Patua One:4","Pavanam:4","Paytone One:4","Peddana:4","Peralta:4","Permanent Marker:4","Petemoss:4","Petit Formal Script:4","Petrona:123456789","Phetsarath:47","Philosopher:47","Phudu:3456789","Piazzolla:123456789","Piedra:4","Pinyon Script:4","Pirata One:4","Pixelify Sans:4567","Plaster:4","Platypi:345678","Play:47","Playball:4","Playfair Display SC:479","Playfair Display:456789","Playfair:3456789","Playpen Sans Arabic:12345678","Playpen Sans Deva:12345678","Playpen Sans Hebrew:12345678","Playpen Sans Thai:12345678","Playpen Sans:12345678","Playwrite AR Guides:4","Playwrite AR:1234","Playwrite AT Guides:4","Playwrite AT:1234","Playwrite AU NSW Guides:4","Playwrite AU NSW:1234","Playwrite AU QLD Guides:4","Playwrite AU QLD:1234","Playwrite AU SA Guides:4","Playwrite AU SA:1234","Playwrite AU TAS Guides:4","Playwrite AU TAS:1234","Playwrite AU VIC Guides:4","Playwrite AU VIC:1234","Playwrite BE VLG Guides:4","Playwrite BE VLG:1234","Playwrite BE WAL Guides:4","Playwrite BE WAL:1234","Playwrite BR Guides:4","Playwrite BR:1234","Playwrite CA Guides:4","Playwrite CA:1234","Playwrite CL Guides:4","Playwrite CL:1234","Playwrite CO Guides:4","Playwrite CO:1234","Playwrite CU Guides:4","Playwrite CU:1234","Playwrite CZ Guides:4","Playwrite CZ:1234","Playwrite DE Grund Guides:4","Playwrite DE Grund:1234","Playwrite DE LA Guides:4","Playwrite DE LA:1234","Playwrite DE SAS Guides:4","Playwrite DE SAS:1234","Playwrite DE VA Guides:4","Playwrite DE VA:1234","Playwrite DK Loopet Guides:4","Playwrite DK Loopet:1234","Playwrite DK Uloopet Guides:4","Playwrite DK Uloopet:1234","Playwrite ES Deco Guides:4","Playwrite ES Deco:1234","Playwrite ES Guides:4","Playwrite ES:1234","Playwrite FR Moderne Guides:4","Playwrite FR Moderne:1234","Playwrite FR Trad Guides:4","Playwrite FR Trad:1234","Playwrite GB J Guides:4","Playwrite GB J:1234","Playwrite GB S Guides:4","Playwrite GB S:1234","Playwrite HR Guides:4","Playwrite HR Lijeva Guides:4","Playwrite HR Lijeva:1234","Playwrite HR:1234","Playwrite HU Guides:4","Playwrite HU:1234","Playwrite ID Guides:4","Playwrite ID:1234","Playwrite IE Guides:4","Playwrite IE:1234","Playwrite IN Guides:4","Playwrite IN:1234","Playwrite IS Guides:4","Playwrite IS:1234","Playwrite IT Moderna Guides:4","Playwrite IT Moderna:1234","Playwrite IT Trad Guides:4","Playwrite IT Trad:1234","Playwrite MX Guides:4","Playwrite MX:1234","Playwrite NG Modern Guides:4","Playwrite NG Modern:1234","Playwrite NL Guides:4","Playwrite NL:1234","Playwrite NO Guides:4","Playwrite NO:1234","Playwrite NZ Basic Guides:4","Playwrite NZ Basic:1234","Playwrite NZ Guides:4","Playwrite NZ:1234","Playwrite PE Guides:4","Playwrite PE:1234","Playwrite PL Guides:4","Playwrite PL:1234","Playwrite PT Guides:4","Playwrite PT:1234","Playwrite RO Guides:4","Playwrite RO:1234","Playwrite SK Guides:4","Playwrite SK:1234","Playwrite TZ Guides:4","Playwrite TZ:1234","Playwrite US Modern Guides:4","Playwrite US Modern:1234","Playwrite US Trad Guides:4","Playwrite US Trad:1234","Playwrite VN Guides:4","Playwrite VN:1234","Playwrite ZA Guides:4","Playwrite ZA:1234","Pliant:123456789","Plus Jakarta Sans:2345678","Pochaevsk:4","Podkova:45678","Poetsen One:4","Poiret One:4","Poller One:4","Poltawski Nowy:4567","Poly:4","Pompiere:4","Ponnala:4","Ponomar:4","Pontano Sans:34567","Poor Story:4","Poppins:123456789","Port Lligat Sans:4","Port Lligat Slab:4","Potta One:4","Pragati Narrow:47","Praise:4","Prata:4","Preahvihear:4","Press Start 2P:4","Pridi:234567","Princess Sofia:4","Prociono:4","Prompt:123456789","Prosto One:4","Protest Guerrilla:4","Protest Revolution:4","Protest Riot:4","Protest Strike:4","Proza Libre:45678","Public Sans:123456789","Puppies Play:4","Puritan:47","Purple Purse:4","Qahiri:4","Quando:4","Quantico:47","Quattrocento Sans:47","Quattrocento:47","Questrial:4","Quicksand:34567","Quintessential:4","Qwigley:4","Qwitcher Grypen:47","REM:123456789","Racing Sans One:4","Radio Canada Big:4567","Radio Canada:34567","Radley:4","Rajdhani:34567","Rakkas:4","Raleway Dots:4","Raleway:123456789","Ramabhadra:4","Ramaraja:4","Rambla:47","Rammetto One:4","Rampart One:4","Ramsina:4","Ranchers:4","Rancho:4","Ranga:47","Rasa:34567","Rationale:4","Ravi Prakash:4","Readex Pro:234567","Recursive:3456789","Red Hat Display:3456789","Red Hat Mono:34567","Red Hat Text:34567","Red Rose:34567","Redacted Script:347","Redacted:4","Redaction 100:47","Redaction 10:47","Redaction 20:47","Redaction 35:47","Redaction 50:47","Redaction 70:47","Redaction:47","Reddit Mono:23456789","Reddit Sans Condensed:23456789","Reddit Sans:23456789","Redressed:4","Reem Kufi Fun:4567","Reem Kufi Ink:4","Reem Kufi:4567","Reenie Beanie:4","Reggae One:4","Rethink Sans:45678","Revalia:4","Rhodium Libre:4","Ribeye Marrow:4","Ribeye:4","Righteous:4","Risque:4","Road Rage:4","Roboto Condensed:123456789","Roboto Flex:123456789","Roboto Mono:1234567","Roboto Serif:123456789","Roboto Slab:123456789","Roboto:123456789","Rochester:4","Rock 3D:4","Rock Salt:4","RocknRoll One:4","Rokkitt:123456789","Romanesco:4","Ropa Sans:4","Rosario:34567","Rosarivo:4","Rouge Script:4","Rowdies:347","Rozha One:4","Rubik 80s Fade:4","Rubik Beastly:4","Rubik Broken Fax:4","Rubik Bubbles:4","Rubik Burned:4","Rubik Dirt:4","Rubik Distressed:4","Rubik Doodle Shadow:4","Rubik Doodle Triangles:4","Rubik Gemstones:4","Rubik Glitch Pop:4","Rubik Glitch:4","Rubik Iso:4","Rubik Lines:4","Rubik Maps:4","Rubik Marker Hatch:4","Rubik Maze:4","Rubik Microbe:4","Rubik Mono One:4","Rubik Moonrocks:4","Rubik Pixels:4","Rubik Puddles:4","Rubik Scribble:4","Rubik Spray Paint:4","Rubik Storm:4","Rubik Vinyl:4","Rubik Wet Paint:4","Rubik:3456789","Ruda:456789","Rufina:47","Ruge Boogie:4","Ruluko:4","Rum Raisin:4","Ruslan Display:4","Russo One:4","Ruthie:4","Ruwudu:4567","Rye:4","SN Pro:23456789","STIX Two Math:4","STIX Two Text:4567","SUSE Mono:12345678","SUSE:123456789","Sacramento:4","Sahitya:47","Sail:4","Saira Condensed:123456789","Saira Extra Condensed:123456789","Saira Semi Condensed:123456789","Saira Stencil:123456789","Saira:123456789","Salsa:4","Sanchez:4","Sancreek:4","Sankofa Display:4","Sansation:347","Sansita Swashed:3456789","Sansita:4789","Sarabun:12345678","Sarala:47","Sarina:4","Sarpanch:456789","Sassy Frass:4","Satisfy:4","Savate:23456789","Sawarabi Gothic:4","Sawarabi Mincho:4","Scada:47","Scheherazade New:4567","Schibsted Grotesk:456789","Schoolbell:4","Science Gothic:123456789","Scope One:4","Scoutie Sans:2345678","Seaweed Script:4","Secular One:4","Sedan SC:4","Sedan:4","Sedgwick Ave Display:4","Sedgwick Ave:4","Sekuya:4","Sen:45678","Send Flowers:4","Sevillana:4","Seymour One:4","Shadows Into Light Two:4","Shadows Into Light:4","Shafarik:4","Shalimar:4","Shantell Sans:345678","Shanti:4","Share Tech Mono:4","Share Tech:4","Share:47","Shippori Antique B1:4","Shippori Antique:4","Shippori Mincho B1:45678","Shippori Mincho:45678","Shizuru:4","Shojumaru:4","Short Stack:4","Shrikhand:4","Siemreap:4","Sigmar One:4","Sigmar:4","Signika Negative:34567","Signika:34567","Silkscreen:47","Simonetta:49","Single Day:4","Sintony:47","Sirin Stencil:4","Sirivennela:4","Six Caps:4","Sixtyfour Convergence:4","Sixtyfour:4","Skranji:47","Slabo 13px:4","Slabo 27px:4","Slackey:4","Slackside One:4","Smokum:4","Smooch Sans:123456789","Smooch:4","Smythe:4","Sniglet:48","Snippet:4","Snowburst One:4","Sofadi One:4","Sofia Sans Condensed:123456789","Sofia Sans Extra Condensed:123456789","Sofia Sans Semi Condensed:123456789","Sofia Sans:123456789","Sofia:4","Solitreo:4","Solway:34578","Sometype Mono:4567","Song Myung:4","Sono:2345678","Sonsie One:4","Sora:12345678","Sorts Mill Goudy:4","Sour Gummy:123456789","Source Code Pro:23456789","Source Sans 3:23456789","Source Serif 4:23456789","Space Grotesk:34567","Space Mono:47","Special Elite:4","Special Gothic Condensed One:4","Special Gothic Expanded One:4","Special Gothic:4567","Spectral SC:2345678","Spectral:2345678","Spicy Rice:4","Spinnaker:4","Spirax:4","Splash:4","Spline Sans Mono:34567","Spline Sans:34567","Squada One:4","Square Peg:4","Sree Krushnadevaraya:4","Sriracha:4","Srisakdi:47","Staatliches:4","Stack Sans Headline:234567","Stack Sans Notch:234567","Stack Sans Text:234567","Stalemate:4","Stalinist One:4","Stardos Stencil:47","Stick No Bills:2345678","Stick:4","Stint Ultra Condensed:4","Stint Ultra Expanded:4","Stoke:34","Story Script:4","Strait:4","Strichpunkt Sans:456789","Style Script:4","Stylish:4","Sue Ellen Francisco:4","Suez One:4","Sulphur Point:347","Sumana:47","Sunflower:357","Sunshiney:4","Supermercado One:4","Sura:47","Suranna:4","Suravaram:4","Suwannaphum:13479","Swanky and Moo Moo:4","Syncopate:47","Syne Mono:4","Syne Tactile:4","Syne:45678","TASA Explorer:45678","TASA Orbiter:45678","Tac One:4","Tagesschrift:4","Tai Heritage Pro:47","Tajawal:2345789","Tangerine:47","Tapestry:4","Taprom:4","Tauri:4","Taviraj:123456789","Teachers:45678","Teko:34567","Tektur:456789","Telex:4","Tenali Ramakrishna:4","Tenor Sans:4","Text Me One:4","Texturina:123456789","Thasadith:47","The Girl Next Door:4","The Nautigal:47","Tienne:479","TikTok Sans:3456789","Tillana:45678","Tilt Neon:4","Tilt Prism:4","Tilt Warp:4","Timmana:4","Tinos:47","Tiny5 Duo:123456789","Tiny5:123456789","Tiro Bangla:4","Tiro Devanagari Hindi:4","Tiro Devanagari Marathi:4","Tiro Devanagari Sanskrit:4","Tiro Gurmukhi:4","Tiro Kannada:4","Tiro Tamil:4","Tiro Telugu:4","Tirra:456789","Titan One:4","Titillium Web:234679","Tomorrow:123456789","Tourney:123456789","Trade Winds:4","Train One:4","Triodion:4","Trirong:123456789","Trispace:12345678","Trocchi:4","Trochut:47","Truculenta:123456789","Trykker:4","Tsukimi Rounded:34567","Tuffy:47","Tulpen One:4","Turret Road:234578","Twinkle Star:4","Ubuntu Condensed:4","Ubuntu Mono:47","Ubuntu Sans Mono:4567","Ubuntu Sans:12345678","Ubuntu:3457","Uchen:4","Ultra:4","Unbounded:23456789","Uncial Antiqua:4","Underdog:4","Unica One:4","UnifrakturCook:7","UnifrakturMaguntia:4","Unkempt:47","Unlock:4","Unna:47","UoqMunThenKhung:4","Updock:4","Urbanist:123456789","VT323:4","Valley Sans:123456789","Vampiro One:4","Varela Round:4","Varela:4","Varta:34567","Vast Shadow:4","Vazirmatn:123456789","Vend Sans:34567","Vesper Libre:4579","Viaoda Libre:4","Vibes:4","Vibur:4","Victor Mono:1234567","Vidaloka:4","Viga:4","Vina Sans:4","Voces:4","Volkhov:47","Vollkorn SC:4679","Vollkorn:456789","Voltaire:4","Vujahday Script:4","WDXL Lubrifont JP N:4","WDXL Lubrifont SC:4","WDXL Lubrifont TC:4","Waiting for the Sunrise:4","Wallpoet:4","Walter Turncoat:4","Warnes:4","Water Brush:4","Waterfall:4","Wavefont:123456789","Wellfleet:4","Wendy One:4","Whisper:4","WindSong:45","Winky Rough:3456789","Winky Sans:3456789","Wire One:4","Wittgenstein:456789","Wix Madefor Display:45678","Wix Madefor Text:45678","Work Sans:123456789","Workbench:4","Xanh Mono:4","Xmind:123456789","Yaldevi:234567","Yanone Kaffeesatz:234567","Yantramanav:134579","Yarndings 12 Charted:4","Yarndings 12:4","Yarndings 20 Charted:4","Yarndings 20:4","Yatra One:4","Yellowtail:4","Yeon Sung:4","Yeseva One:4","Yesteryear:4","Yomogi:4","Young Serif:4","Yrsa:34567","Ysabeau Infant:123456789","Ysabeau Office:123456789","Ysabeau SC:123456789","Ysabeau:123456789","Yuji Boku:4","Yuji Hentaigana Akari:4","Yuji Hentaigana Akebono:4","Yuji Mai:4","Yuji Syuku:4","Yusei Magic:4","Yuyu Short:4","Yuyu:4","ZCOOL KuaiLe:4","ZCOOL QingKe HuangYou:4","ZCOOL XiaoWei:4","Zain:234789","Zalando Sans Expanded:23456789","Zalando Sans SemiExpanded:23456789","Zalando Sans:23456789","Zen Antique Soft:4","Zen Antique:4","Zen Dots:4","Zen Kaku Gothic Antique:34579","Zen Kaku Gothic New:34579","Zen Kurenaido:4","Zen Loop:4","Zen Maru Gothic:34579","Zen Old Mincho:45679","Zen Tokyo Zoo:4","Zeyada:4","Zhi Mang Xing:4","Zilla Slab Highlight:47","Zilla Slab:34567"];
+      let CATALOGUE = null;
+      const catByName = {};
+      function loadCatalogue(){
+        if (CATALOGUE) return CATALOGUE;
+        CATALOGUE = GFONT_INDEX.map((e) => {
+          if (Array.isArray(e)) return { family: e[0], category: e[2] || "", weights: String(e[1] || "400").split(",").map((w) => w.trim()).filter(Boolean) };
+          const str = String(e);
+          const i = str.lastIndexOf(":");
+          const family = i >= 0 ? str.slice(0, i) : str;
+          const digits = i >= 0 ? str.slice(i + 1) : "4";
+          const weights = digits.split("").filter((c) => /[1-9]/.test(c)).map((c) => c + "00");
+          return { family, category: "", weights: weights.length ? weights : ["400"] };
+        });
+        for (const e of CATALOGUE) catByName[e.family.toLowerCase()] = e;
+        return CATALOGUE;
+      }
+      function searchCatalogue(q){
+        const cat = loadCatalogue();
+        const query = String(q || "").trim().toLowerCase();
+        if (!query) return cat.slice(0, 40);
+        const starts = [], contains = [];
+        for (const e of cat){
+          const n = e.family.toLowerCase();
+          if (n.startsWith(query)) starts.push(e);
+          else if (n.includes(query)) contains.push(e);
+          if (starts.length >= 40 && contains.length >= 40) break;
+        }
+        return starts.concat(contains).slice(0, 40);
+      }
+      const dynFonts = {};
+      function slugifyFamily(name){ return String(name).toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""); }
+      function dynKey(family, weight){ return "dyn:" + family + "|" + weight; }
+      const WEIGHT_SUFFIX = { "100": "Thin", "200": "ExtraLight", "300": "Light", "400": "Regular", "500": "Medium", "600": "SemiBold", "700": "Bold", "800": "ExtraBold", "900": "Black" };
+      async function fetchFamilyTTF(family, weight){
+        const slug = slugifyFamily(family);
+        const entry = catByName[String(family).toLowerCase()];
+        const weights = entry ? entry.weights : ["400"];
+        const want = String(weight || "400");
+        const fileW = weights.includes(want) ? want : (weights.includes("400") ? "400" : weights[0]);
+        const cap = family.replace(/[^a-zA-Z0-9]/g, "");
+        const suffixes = [WEIGHT_SUFFIX[fileW] || "Regular", "Regular"];
+        const files = [...new Set(suffixes.map((sfx) => cap + "_" + fileW + sfx + ".ttf"))];
+        const urls = [];
+        for (const file of files){
+          urls.push("https://cdn.jsdelivr.net/npm/@expo-google-fonts/" + slug + "@0.2.3/" + file);
+          urls.push("https://cdn.jsdelivr.net/npm/@expo-google-fonts/" + slug + "@0.2.0/" + file);
+          urls.push("https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/" + slug.replace(/-/g, "") + "/" + file);
+        }
+        for (const url of urls){
+          try { const res = await fetch(url); if (res.ok) return await res.arrayBuffer(); } catch (e) { /* next */ }
+        }
+        return null;
+      }
+      async function loadDynFont(family, weight){
+        const key = dynKey(family, weight);
+        if (fontCache[key]) return fontCache[key];
+        fontCache[key] = (async () => {
+          const buf = await fetchFamilyTTF(family, weight);
+          if (!buf) return null;
+          try {
+            const ot = opentype.parse(buf);
+            const face = new FontFace(cssFamily(family, weight), buf);
+            await face.load();
+            document.fonts.add(face);
+            dynFonts[family] = { label: family, dyn: true, weights: (catByName[family.toLowerCase()] ? catByName[family.toLowerCase()].weights : ["400"]) };
+            fontOT[key] = ot;
+            return ot;
+          } catch (e) { return null; }
+        })();
+        return fontCache[key];
+      }
+      async function loadFontByName(family, weight){
+        if (!family) return null;
+        const key = Object.keys(FONT_DEFS).find((k) => FONT_DEFS[k].label.toLowerCase() === String(family).toLowerCase());
+        if (key) return loadFont(key, weight || "400");
+        return loadDynFont(family, weight || "400");
+      }
+      async function handleFontUpload(file){
+        if (!file) return null;
+        try {
+          const buf = await file.arrayBuffer();
+          const ot = opentype.parse(buf);
+          let famName = "Uploaded font";
+          try {
+            const nm = ot.names && ot.names.fontFamily && (ot.names.fontFamily.en || Object.values(ot.names.fontFamily)[0]);
+            if (nm) famName = String(nm);
+          } catch (e) { /* keep default */ }
+          const key = dynKey(famName, "400");
+          fontCache[key] = Promise.resolve(ot);
+          fontOT[key] = ot;
+          const face = new FontFace(cssFamily(famName, "400"), buf);
+          await face.load();
+          document.fonts.add(face);
+          dynFonts[famName] = { label: famName, dyn: true, weights: ["400"] };
+          return { family: famName, ot };
+        } catch (e) { return null; }
+      }
+      function getOT(layer){
+        return fontOT[fontKey(layer.fam, layer.weight)] || fontOT[dynKey(layer.fam, layer.weight)] || null;
+      }
+
+      /* ---------- 2D affine matrices ---------- */
+      const matI = () => [1, 0, 0, 1, 0, 0];
+      const matT = (x, y) => [1, 0, 0, 1, x, y];
+      const matS = (s) => [s, 0, 0, s, 0, 0];
+      const matR = (deg) => { const r = deg * Math.PI / 180, c = Math.cos(r), s = Math.sin(r); return [c, s, -s, c, 0, 0]; };
+      function matMul(m, n){
+        return [
+          m[0] * n[0] + m[2] * n[1], m[1] * n[0] + m[3] * n[1],
+          m[0] * n[2] + m[2] * n[3], m[1] * n[2] + m[3] * n[3],
+          m[0] * n[4] + m[2] * n[5] + m[4], m[1] * n[4] + m[3] * n[5] + m[5]
+        ];
+      }
+      function matApply(m, x, y){ return [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]]; }
+      function xformCmds(cmds, m){
+        return cmds.map((c) => {
+          if (c.t === "Z") return c;
+          const o = { t: c.t };
+          if (c.x !== undefined){ const p = matApply(m, c.x, c.y); o.x = p[0]; o.y = p[1]; }
+          if (c.x1 !== undefined){ const p = matApply(m, c.x1, c.y1); o.x1 = p[0]; o.y1 = p[1]; }
+          if (c.x2 !== undefined){ const p = matApply(m, c.x2, c.y2); o.x2 = p[0]; o.y2 = p[1]; }
+          return o;
+        });
+      }
+      function layerMatrix(layer){
+        return matMul(matT(layer.x, layer.y), matMul(matR(layer.rotation || 0), matS(layer.scale || 1)));
+      }
+
+      /* ---------- path-command builders ---------- */
+      function rectCmds(x, y, w, h){
+        return [ { t: "M", x, y }, { t: "L", x: x + w, y }, { t: "L", x: x + w, y: y + h }, { t: "L", x, y: y + h }, { t: "Z" } ];
+      }
+      function rrectCmds(x, y, w, h, r){
+        r = Math.min(r, w / 2, h / 2);
+        return [
+          { t: "M", x: x + r, y },
+          { t: "L", x: x + w - r, y }, { t: "C", x1: x + w - r * 0.45, y1: y, x2: x + w, y2: y + r * 0.45, x: x + w, y: y + r },
+          { t: "L", x: x + w, y: y + h - r }, { t: "C", x1: x + w, y1: y + h - r * 0.45, x2: x + w - r * 0.45, y2: y + h, x: x + w - r, y: y + h },
+          { t: "L", x: x + r, y: y + h }, { t: "C", x1: x + r * 0.45, y1: y + h, x2: x, y2: y + h - r * 0.45, x: x, y: y + h - r },
+          { t: "L", x, y: y + r }, { t: "C", x1: x, y1: y + r * 0.45, x2: x + r * 0.45, y2: y, x: x + r, y },
+          { t: "Z" }
+        ];
+      }
+      function circleCmds(cx, cy, r){
+        const k = r * 0.5523;
+        return [
+          { t: "M", x: cx + r, y: cy },
+          { t: "C", x1: cx + r, y1: cy + k, x2: cx + k, y2: cy + r, x: cx, y: cy + r },
+          { t: "C", x1: cx - k, y1: cy + r, x2: cx - r, y2: cy + k, x: cx - r, y: cy },
+          { t: "C", x1: cx - r, y1: cy - k, x2: cx - k, y2: cy - r, x: cx, y: cy - r },
+          { t: "C", x1: cx + k, y1: cy - r, x2: cx + r, y2: cy - k, x: cx + r, y: cy },
+          { t: "Z" }
+        ];
+      }
+      function polyCmds(pts){
+        const out = [{ t: "M", x: pts[0][0], y: pts[0][1] }];
+        for (let i = 1; i < pts.length; i++) out.push({ t: "L", x: pts[i][0], y: pts[i][1] });
+        out.push({ t: "Z" });
+        return out;
+      }
+      function starCmds(cx, cy, rO, rI, points, rotDeg){
+        const pts = [];
+        const rot = (rotDeg || 0) * Math.PI / 180;
+        for (let i = 0; i < points * 2; i++){
+          const r = i % 2 === 0 ? rO : rI;
+          const a = rot + i * Math.PI / points - Math.PI / 2;
+          pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]);
+        }
+        return polyCmds(pts);
+      }
+      function cmdsBBox(cmds){
+        let x0 = 1e18, y0 = 1e18, x1 = -1e18, y1 = -1e18;
+        const eat = (x, y) => { if (x < x0) x0 = x; if (y < y0) y0 = y; if (x > x1) x1 = x; if (y > y1) y1 = y; };
+        for (const c of cmds){
+          if (c.x !== undefined) eat(c.x, c.y);
+          if (c.x1 !== undefined) eat(c.x1, c.y1);
+          if (c.x2 !== undefined) eat(c.x2, c.y2);
+        }
+        if (x0 > x1) return { x: 0, y: 0, w: 0, h: 0 };
+        return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+      }
+      function cmdsToPathD(cmds){
+        let d = "";
+        for (const c of cmds){
+          if (c.t === "M") d += "M" + R2(c.x) + " " + R2(c.y);
+          else if (c.t === "L") d += "L" + R2(c.x) + " " + R2(c.y);
+          else if (c.t === "C") d += "C" + R2(c.x1) + " " + R2(c.y1) + " " + R2(c.x2) + " " + R2(c.y2) + " " + R2(c.x) + " " + R2(c.y);
+          else if (c.t === "Q") d += "Q" + R2(c.x1) + " " + R2(c.y1) + " " + R2(c.x) + " " + R2(c.y);
+          else if (c.t === "Z") d += "Z";
+        }
+        return d;
+      }
+      function seededRand(seed){
+        let s = seed >>> 0 || 1;
+        return function (){ s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+      }
+
+      /* ---------- package geometry (design units = px @300 DPI) ---------- */
+      const PKG = {
+        box:         { label: "Box", w: 3400, h: 4500, front: { x: 1150, y: 1000, w: 2100, h: 2800 }, side: { x: 350, y: 1000, w: 800, h: 2800 }, top: { x: 1150, y: 420, w: 2100, h: 580 }, bottom: { x: 1150, y: 3800, w: 2100, h: 520 }, glue: { x: 110, y: 1000, w: 240, h: 2800 } },
+        pouch:       { label: "Pouch", w: 2800, h: 3600, body: { x: 250, y: 330, w: 2300, h: 2940 }, front: { x: 330, y: 680, w: 2140, h: 2280 } },
+        bag:         { label: "Bag", w: 2600, h: 3600, body: { x: 300, y: 400, w: 2000, h: 2900 }, front: { x: 470, y: 820, w: 1660, h: 2280 } },
+        jarlabel:    { label: "Jar label", w: 3600, h: 2100, front: { x: 550, y: 600, w: 2500, h: 1150 } },
+        bottlelabel: { label: "Bottle label", w: 2200, h: 3400, front: { x: 420, y: 1550, w: 1360, h: 1050 } },
+        tube:        { label: "Tube", w: 2000, h: 3400, front: { x: 350, y: 560, w: 1300, h: 1880 } }
+      };
+      const PKG_ORDER = ["box", "pouch", "bag", "jarlabel", "bottlelabel", "tube"];
+
+      /* ---------- products (original defaults; categories from stock research) ---------- */
+      const PRODUCTS = {
+        coffee:      { label: "Coffee", brand: "EMBER & OAK", product: "Single Origin Coffee", tagline: "Small-batch roasted", badge: "100% ARABICA", info: "NET WT 250 g — WHOLE BEAN", info2: "EST. 2025 · SMALL-BATCH ROASTERY", pkg: "bag", style: "premium", motif: "beans", main: "#241a17", accent: "#c9973f", ink: "#f5ead9", kw: ["coffee bag packaging", "coffee packaging design", "roasted coffee beans", "coffee brand label", "espresso packaging", "cafe product branding"] },
+        tea:         { label: "Tea", brand: "SILVER LEAF", product: "Organic Green Tea", tagline: "Hand-picked leaves", badge: "ORGANIC", info: "40 TEA BAGS — 80 g", info2: "GROWN AT HIGH ALTITUDE", pkg: "box", style: "organic", motif: "leaves", main: "#2e4a34", accent: "#a8c686", ink: "#f2f5e9", kw: ["tea packaging design", "green tea box", "herbal tea label", "tea brand packaging", "organic tea packaging", "matcha packaging"] },
+        snacks:      { label: "Snacks", brand: "CRUNCH LAB", product: "Spicy Nacho Chips", tagline: "Bold flavour, big crunch", badge: "NEW", info: "NET WT 150 g", info2: "FULL OF FLAVOUR", pkg: "pouch", style: "bold", motif: "dots", main: "#d9481f", accent: "#ffd23f", ink: "#ffffff", kw: ["snack packaging design", "chips pouch packaging", "snack bag label", "food pouch design", "nacho chips packaging", "crisps packaging"] },
+        cosmetics:   { label: "Cosmetics", brand: "LUMIÈRE", product: "Vitamin C Face Serum", tagline: "Glow, daily", badge: "DERMATOLOGIST TESTED", info: "30 ml ℮ 1.0 FL OZ", info2: "CRUELTY FREE", pkg: "tube", style: "minimal", motif: "rings", main: "#f3ede6", accent: "#b08d57", ink: "#2b2622", kw: ["cosmetic packaging design", "skincare tube packaging", "serum packaging", "beauty product label", "cosmetics branding", "cream tube design"] },
+        soap:        { label: "Soap", brand: "MEADOW & CO", product: "Lavender Soap Bar", tagline: "Cold-processed, plant-based", badge: "HANDMADE", info: "NET WT 120 g", info2: "CURED 4 WEEKS", pkg: "box", style: "rustic", motif: "leaves", main: "#e8ddcb", accent: "#7a8b5a", ink: "#3c362a", kw: ["soap packaging design", "handmade soap box", "natural soap label", "soap bar packaging", "organic soap branding", "bath product packaging"] },
+        spices:      { label: "Spices", brand: "SPICE ROUTE", product: "Smoked Paprika", tagline: "Stone-ground spice", badge: "SMALL BATCH", info: "NET WT 90 g", info2: "GROUND IN SMALL LOTS", pkg: "jarlabel", style: "vintage", motif: "stars", main: "#7a2230", accent: "#e8b33c", ink: "#f7ead9", kw: ["spice jar label", "spice packaging design", "seasoning label design", "paprika packaging", "kitchen spice branding", "condiment jar label"] },
+        honey:       { label: "Honey", brand: "GOLDEN HIVE", product: "Raw Wildflower Honey", tagline: "Unfiltered & pure", badge: "RAW HONEY", info: "NET WT 340 g", info2: "SINGLE APIARY", pkg: "jarlabel", style: "premium", motif: "hex", main: "#8a5a13", accent: "#f2c531", ink: "#fff6dd", kw: ["honey jar label", "honey packaging design", "raw honey label", "beehive branding", "honey product packaging", "apiary label design"] },
+        chocolate:   { label: "Chocolate", brand: "CACAO NOIR", product: "70% Dark Chocolate", tagline: "Bean to bar", badge: "70% CACAO", info: "NET WT 100 g", info2: "SINGLE ESTATE CACAO", pkg: "box", style: "premium", motif: "grain", main: "#2b1a12", accent: "#c9973f", ink: "#f5ead9", kw: ["chocolate packaging design", "dark chocolate box", "cacao bar packaging", "chocolate brand label", "artisan chocolate packaging", "confectionery packaging"] },
+        granola:     { label: "Granola", brand: "HARVEST BOWL", product: "Honey Nut Granola", tagline: "Oven-baked clusters", badge: "NO REFINED SUGAR", info: "NET WT 400 g", info2: "BAKED IN SMALL BATCHES", pkg: "pouch", style: "organic", motif: "waves", main: "#f2e3c6", accent: "#b3402a", ink: "#43301d", kw: ["granola packaging design", "cereal pouch packaging", "breakfast food packaging", "muesli bag design", "healthy snack packaging", "oat granola label"] },
+        supplements: { label: "Supplements", brand: "VITAFORM", product: "Whey Protein Isolate", tagline: "26 g protein per scoop", badge: "26G PROTEIN", info: "NET WT 900 g — 30 SERVINGS", info2: "THIRD-PARTY TESTED", pkg: "pouch", style: "bold", motif: "bands", main: "#16283f", accent: "#38d9c0", ink: "#eef6ff", kw: ["supplement packaging design", "protein pouch packaging", "whey protein label", "sports nutrition packaging", "fitness supplement branding", "protein powder packaging"] }
+      };
+      const PRODUCT_ORDER = ["coffee", "tea", "snacks", "cosmetics", "soap", "spices", "honey", "chocolate", "granola", "supplements"];
+
+      /* ---------- styles (2026 directions: tactile minimalism, deep earth + foil accent, heritage craft, kraft, bold hero type) ---------- */
+      const STYLES = {
+        minimal: { label: "Minimal", brand: { fam: "montserrat", weight: "300" }, prod: { fam: "montserrat", weight: "600" }, det: { fam: "montserrat", weight: "600" }, brandK: 0.104, prodK: 0.062, brandSpacing: 0.06, upper: true, prodColor: "ink", badgeShape: "pill", motifOverride: "none" },
+        premium: { label: "Premium", brand: { fam: "playfair", weight: "700" }, prod: { fam: "lora", weight: "400i" }, det: { fam: "oswald", weight: "600" }, brandK: 0.118, prodK: 0.066, brandSpacing: 0.01, upper: false, prodColor: "accent", badgeShape: "ring", motifOverride: null },
+        rustic:  { label: "Rustic", brand: { fam: "oswald", weight: "600" }, prod: { fam: "lora", weight: "400" }, det: { fam: "oswald", weight: "600" }, brandK: 0.112, prodK: 0.06, brandSpacing: 0.03, upper: true, prodColor: "ink", badgeShape: "circle", motifOverride: "grain" },
+        organic: { label: "Organic", brand: { fam: "dancing", weight: "700" }, prod: { fam: "montserrat", weight: "600" }, det: { fam: "montserrat", weight: "600" }, brandK: 0.13, prodK: 0.058, brandSpacing: 0, upper: false, prodColor: "accent", badgeShape: "circle", motifOverride: null },
+        bold:    { label: "Bold", brand: { fam: "anton", weight: "400" }, prod: { fam: "bebas", weight: "400" }, det: { fam: "montserrat", weight: "700" }, brandK: 0.148, prodK: 0.104, brandSpacing: 0.01, upper: true, prodColor: "ink", badgeShape: "burst", motifOverride: "bands" },
+        vintage: { label: "Vintage", brand: { fam: "playfair", weight: "900" }, prod: { fam: "lora", weight: "400i" }, det: { fam: "oswald", weight: "600" }, brandK: 0.112, prodK: 0.064, brandSpacing: 0.02, upper: false, prodColor: "accent", badgeShape: "ring", motifOverride: null }
+      };
+      const STYLE_ORDER = ["minimal", "premium", "rustic", "organic", "bold", "vintage"];
+
+      /* ---------- state ---------- */
+      const state = {
+        prod: "coffee", pkg: "bag", style: "premium",
+        palette: { main: "#241a17", accent: "#c9973f", ink: "#f5ead9" },
+        content: { brand: "", product: "", tagline: "", badge: "", info: "" },
+        layers: [], selectedId: null, exportFmt: "svg", guides: true
+      };
+      let W = 2600, H = 3600;
+      let PAL = null;
+      function derivePalette(){
+        const { main, accent, ink } = state.palette;
+        PAL = {
+          main, accent, ink,
+          dark: hslShift(main, 0, 0.01, -0.085),
+          darker: hslShift(main, 0, 0.01, -0.17),
+          light: hslShift(main, 0, -0.01, 0.07),
+          soft: mixHex(main, accent, 0.16),
+          line: mixHex(main, ink, 0.42),
+          inkSoft: mixHex(ink, main, 0.32),
+          tint: mixHex(main, "#ffffff", 0.86),
+          tintLine: mixHex(main, "#3a3f46", 0.35)
+        };
+        return PAL;
+      }
+      derivePalette();
+      function contrastRatio(a, b){
+        const l1 = relLum(a), l2 = relLum(b);
+        const hi = Math.max(l1, l2), lo = Math.min(l1, l2);
+        return (hi + 0.05) / (lo + 0.05);
+      }
+      /* When a prompt changes the panel colour without naming a text colour,
+         leftover ink from another design can become unreadable (cream text on
+         a white panel). Guard: pick a readable ink by luminance. A text colour
+         the user actually named is never overridden. */
+      function guardInkContrast(){
+        if (contrastRatio(state.palette.ink, state.palette.main) < 2.0){
+          state.palette.ink = relLum(state.palette.main) > 0.3 ? "#2b2622" : "#f7f2e7";
+        }
+      }
+
+      let layerSeq = 0;
+      function mkLayer(kind, name, props){
+        return Object.assign({ id: kind + "_" + (++layerSeq), kind, name, x: 0, y: 0, scale: 1, rotation: 0, opacity: 1, visible: true, locked: false }, props || {});
+      }
+      function findLayer(id){ return state.layers.find((l) => l.id === id) || null; }
+
+      /* ---------- glyph layout (opentype -> path commands) ---------- */
+      function otPathCmds(p){
+        return p.commands.map((c) => {
+          if (c.type === "Z") return { t: "Z" };
+          const o = { t: c.type };
+          if (c.x !== undefined){ o.x = c.x; o.y = c.y; }
+          if (c.x1 !== undefined){ o.x1 = c.x1; o.y1 = c.y1; }
+          if (c.x2 !== undefined){ o.x2 = c.x2; o.y2 = c.y2; }
+          return o;
+        });
+      }
+      function measureLine(ot, text, size, spacing){
+        const sc = size / ot.unitsPerEm;
+        let pen = 0;
+        for (const ch of text) pen += ot.charToGlyph(ch).advanceWidth * sc + (spacing || 0);
+        return Math.max(0, pen - (spacing || 0));
+      }
+      function lineGlyphs(ot, text, size, spacing){
+        const sc = size / ot.unitsPerEm;
+        let pen = 0;
+        const cmds = [];
+        for (const ch of text){
+          const g = ot.charToGlyph(ch);
+          if (ch !== " ") cmds.push(...otPathCmds(g.getPath(pen, 0, size)));
+          pen += g.advanceWidth * sc + (spacing || 0);
+        }
+        return { cmds, width: Math.max(0, pen - (spacing || 0)) };
+      }
+      function wrapText(ot, text, size, spacing, maxW){
+        const words = String(text || "").split(/\s+/).filter(Boolean);
+        if (!words.length) return [""];
+        const lines = [];
+        let cur = "";
+        for (const w of words){
+          const t = cur ? cur + " " + w : w;
+          if (!cur || measureLine(ot, t, size, spacing) <= maxW) cur = t;
+          else { lines.push(cur); cur = w; }
+        }
+        if (cur) lines.push(cur);
+        return lines;
+      }
+      function textBlock(layer){
+        const ot = getOT(layer);
+        if (!ot) return { items: [], h: 0 };
+        const txt = layer.upper ? String(layer.text || "").toUpperCase() : String(layer.text || "");
+        const lines = layer.wrap === false ? txt.split("\n") : wrapText(ot, txt, layer.size, layer.spacing, layer.maxW || 1e9);
+        const asc = ot.ascender / ot.unitsPerEm * layer.size;
+        const lh = layer.size * (layer.lineH || 1.16);
+        const blockH = asc + (lines.length - 1) * lh + layer.size * 0.3;
+        const items = [];
+        lines.forEach((ln, i) => {
+          const g = lineGlyphs(ot, ln, layer.size, layer.spacing);
+          items.push({ cmds: xformCmds(g.cmds, matT(-g.width / 2, -blockH / 2 + asc + i * lh)), fill: layer.color, opacity: 1 });
+        });
+        return { items, h: blockH };
+      }
+      function badgeItems(layer){
+        const s = layer.size;
+        const items = [];
+        if (layer.shape === "burst") items.push({ cmds: starCmds(0, 0, s, s * 0.78, 12, 0), fill: layer.fill, opacity: 1 });
+        else if (layer.shape === "pill") items.push({ cmds: rrectCmds(-s * 1.35, -s * 0.52, s * 2.7, s * 1.04, s * 0.52), fill: layer.fill, opacity: 1 });
+        else if (layer.shape === "ring"){
+          items.push({ cmds: circleCmds(0, 0, s), fill: layer.fill, opacity: 1 });
+          items.push({ cmds: circleCmds(0, 0, s * 0.8), fill: "none", stroke: layer.textColor, strokeWidth: Math.max(2, s * 0.045), opacity: 0.9 });
+        } else items.push({ cmds: circleCmds(0, 0, s), fill: layer.fill, opacity: 1 });
+        const ot = getOT(layer);
+        if (ot && layer.text){
+          const availW = layer.shape === "pill" ? s * 2.3 : layer.shape === "burst" ? s * 1.05 : s * 1.3;
+          const txt = layer.upper === false ? layer.text : String(layer.text).toUpperCase();
+          let size = s * 0.34;
+          let lines = wrapText(ot, txt, size, size * 0.04, availW);
+          let guardN = 0;
+          while (lines.some((ln) => measureLine(ot, ln, size, size * 0.04) > availW) && guardN++ < 14){
+            size *= 0.9;
+            lines = wrapText(ot, txt, size, size * 0.04, availW);
+          }
+          const lh = size * 1.12;
+          const asc = ot.ascender / ot.unitsPerEm * size;
+          const blockH = asc + (lines.length - 1) * lh + size * 0.28;
+          lines.forEach((ln, i) => {
+            const g = lineGlyphs(ot, ln, size, size * 0.04);
+            items.push({ cmds: xformCmds(g.cmds, matT(-g.width / 2, -blockH / 2 + asc + i * lh)), fill: layer.textColor, opacity: 1 });
+          });
+        }
+        return items;
+      }
+      function detailsItems(layer){
+        const ot = getOT(layer);
+        if (!ot) return [];
+        const lines = String(layer.text || "").split("\n").map((s) => s.trim()).filter(Boolean);
+        if (!lines.length) return [];
+        const size = layer.size, lh = size * 1.32;
+        const asc = ot.ascender / ot.unitsPerEm * size;
+        const ruleH = layer.rule ? size * 0.6 : 0;
+        const blockH = ruleH + asc + (lines.length - 1) * lh + size * 0.28;
+        const items = [];
+        let top = -blockH / 2;
+        if (layer.rule){
+          items.push({ cmds: rectCmds(-size * 2.3, top + size * 0.08, size * 4.6, Math.max(3, size * 0.075)), fill: layer.ruleColor || layer.color, opacity: 1 });
+          top += ruleH;
+        }
+        lines.forEach((ln, i) => {
+          const t = layer.upper === false ? ln : ln.toUpperCase();
+          const g = lineGlyphs(ot, t, size, layer.spacing);
+          items.push({ cmds: xformCmds(g.cmds, matT(-g.width / 2, top + asc + i * lh)), fill: layer.color, opacity: 1 });
+        });
+        return items;
+      }
+      function layerItems(layer){
+        let raw = [];
+        if (layer.kind === "body") raw = bodyItems();
+        else if (layer.kind === "decor") raw = decorItems(layer);
+        else if (layer.kind === "text") raw = textBlock(layer).items;
+        else if (layer.kind === "badge") raw = badgeItems(layer);
+        else if (layer.kind === "details") raw = detailsItems(layer);
+        const m = layerMatrix(layer);
+        return raw.map((it) => ({ ...it, cmds: xformCmds(it.cmds, m), opacity: (it.opacity == null ? 1 : it.opacity) * (layer.opacity == null ? 1 : layer.opacity) }));
+      }
+      function layerBBox(layer){
+        const items = layerItems(layer);
+        if (!items.length) return { x: 0, y: 0, w: 0, h: 0 };
+        let x0 = 1e18, y0 = 1e18, x1 = -1e18, y1 = -1e18;
+        for (const it of items){
+          const bb = cmdsBBox(it.cmds);
+          x0 = Math.min(x0, bb.x); y0 = Math.min(y0, bb.y); x1 = Math.max(x1, bb.x + bb.w); y1 = Math.max(y1, bb.y + bb.h);
+        }
+        return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+      }
+      function designItems(){
+        const out = [];
+        for (const l of state.layers){ if (l.visible === false) continue; out.push(...layerItems(l)); }
+        return out;
+      }
+
+      /* ---------- package body artwork (flat dieline-style) ---------- */
+      function bodyItems(){
+        const P = PAL, G = PKG[state.pkg], items = [];
+        const F = (cmds, fill, op) => items.push({ cmds, fill, opacity: op == null ? 1 : op });
+        const S = (cmds, stroke, w, op, dash) => { const it = { cmds, fill: "none", stroke, strokeWidth: w, opacity: op == null ? 1 : op }; if (dash) it.dash = dash; items.push(it); };
+        if (state.pkg === "box"){
+          const f = G.front, s = G.side, t = G.top, b = G.bottom, gl = G.glue;
+          F(rectCmds(gl.x, gl.y, gl.w, gl.h), P.darker);
+          F(rectCmds(s.x, s.y, s.w, s.h), P.dark);
+          F(rectCmds(t.x, t.y, t.w, t.h), P.light);
+          F(polyCmds([[t.x + t.w * 0.43, t.y], [t.x + t.w * 0.57, t.y], [t.x + t.w * 0.53, t.y - 130], [t.x + t.w * 0.47, t.y - 130]]), P.light);
+          F(rectCmds(b.x, b.y, b.w, b.h), P.dark);
+          F(rectCmds(f.x, f.y, f.w, f.h), P.main);
+          S(rectCmds(s.x + 26, s.y + 26, s.w - 52, s.h - 52), P.line, 3, 0.8);
+          for (const r of [gl, s, t, b, f]) S(rectCmds(r.x, r.y, r.w, r.h), P.line, 3, 0.9);
+          if (state.guides){
+            const dash = [30, 20];
+            S([{ t: "M", x: f.x, y: t.y }, { t: "L", x: f.x, y: b.y + b.h }], P.accent, 4, 0.85, dash);
+            S([{ t: "M", x: s.x, y: t.y }, { t: "L", x: s.x, y: b.y + b.h }], P.accent, 4, 0.85, dash);
+            S([{ t: "M", x: gl.x, y: f.y }, { t: "L", x: f.x + f.w, y: f.y }], P.accent, 4, 0.85, dash);
+            S([{ t: "M", x: gl.x, y: f.y + f.h }, { t: "L", x: f.x + f.w, y: f.y + f.h }], P.accent, 4, 0.85, dash);
+          }
+        } else if (state.pkg === "pouch"){
+          const bd = G.body;
+          F(rrectCmds(bd.x, bd.y, bd.w, bd.h, 90), P.main);
+          F([{ t: "M", x: bd.x, y: bd.y + bd.h - 330 }, { t: "Q", x1: bd.x + bd.w / 2, y1: bd.y + bd.h - 60, x: bd.x + bd.w, y: bd.y + bd.h - 330 }, { t: "L", x: bd.x + bd.w, y: bd.y + bd.h }, { t: "L", x: bd.x, y: bd.y + bd.h }, { t: "Z" }], P.dark, 0.55);
+          F(rectCmds(bd.x, bd.y + 230, 44, bd.h - 560), P.dark, 0.5);
+          F(rectCmds(bd.x + bd.w - 44, bd.y + 230, 44, bd.h - 560), P.dark, 0.5);
+          F(rectCmds(bd.x, bd.y, bd.w, 230), P.dark);
+          for (const yy of [bd.y + 82, bd.y + 158]){
+            const pts = [];
+            for (let x = bd.x + 16; x <= bd.x + bd.w - 16; x += 44) pts.push({ t: pts.length ? "L" : "M", x, y: yy + ((Math.round((x - bd.x) / 44) % 2) ? -16 : 16) });
+            S(pts, P.line, 5, 0.9);
+          }
+          F(rrectCmds(bd.x + bd.w / 2 - 105, bd.y + 66, 210, 62, 31), P.darker);
+          S(rrectCmds(bd.x, bd.y, bd.w, bd.h, 90), P.line, 3, 0.7);
+        } else if (state.pkg === "bag"){
+          const bd = G.body;
+          F(rectCmds(bd.x, bd.y, bd.w, bd.h), P.main);
+          F(rectCmds(bd.x, bd.y, bd.w, 330), P.dark);
+          S([{ t: "M", x: bd.x, y: bd.y + 118 }, { t: "L", x: bd.x + bd.w, y: bd.y + 118 }], P.line, 4, 0.8);
+          S([{ t: "M", x: bd.x, y: bd.y + 224 }, { t: "L", x: bd.x + bd.w, y: bd.y + 224 }], P.line, 4, 0.8);
+          F(rectCmds(bd.x, bd.y + 330, 108, bd.h - 330), P.dark, 0.55);
+          F(rectCmds(bd.x + bd.w - 108, bd.y + 330, 108, bd.h - 330), P.dark, 0.55);
+          S(circleCmds(bd.x + bd.w / 2, bd.y + 500, 36), P.line, 6, 0.95);
+          F(circleCmds(bd.x + bd.w / 2, bd.y + 500, 12), P.line, 0.95);
+          if (state.guides) S([{ t: "M", x: bd.x, y: bd.y + bd.h - 130 }, { t: "L", x: bd.x + bd.w, y: bd.y + bd.h - 130 }], P.accent, 4, 0.8, [30, 20]);
+          S(rectCmds(bd.x, bd.y, bd.w, bd.h), P.line, 3, 0.7);
+        } else if (state.pkg === "jarlabel"){
+          F(rectCmds(700, 110, 2200, 150), P.darker);
+          for (let x = 760; x < 2860; x += 92) S([{ t: "M", x, y: 126 }, { t: "L", x, y: 244 }], P.line, 4, 0.55);
+          F(rectCmds(640, 260, 2320, 64), P.dark);
+          F(rrectCmds(550, 324, 2500, 1650, 130), P.tint);
+          S(rrectCmds(550, 324, 2500, 1650, 130), P.tintLine, 4, 0.9);
+          const f = G.front;
+          F(rectCmds(f.x, f.y, f.w, f.h), P.main);
+          F(rectCmds(f.x, f.y, f.w, 30), P.accent);
+          F(rectCmds(f.x, f.y + f.h - 30, f.w, 30), P.accent);
+          S(rectCmds(f.x, f.y, f.w, f.h), P.line, 3, 0.8);
+        } else if (state.pkg === "bottlelabel"){
+          F(rrectCmds(952, 110, 296, 130, 18), P.darker);
+          for (let x = 992; x < 1220; x += 44) S([{ t: "M", x, y: 124 }, { t: "L", x, y: 226 }], P.line, 4, 0.6);
+          const bottle = [
+            { t: "M", x: 975, y: 240 }, { t: "L", x: 1225, y: 240 }, { t: "L", x: 1225, y: 640 },
+            { t: "C", x1: 1225, y1: 900, x2: 1780, y2: 980, x: 1780, y: 1300 },
+            { t: "L", x: 1780, y: 3060 },
+            { t: "C", x1: 1780, y1: 3220, x2: 1640, y2: 3300, x: 1480, y: 3300 },
+            { t: "L", x: 720, y: 3300 },
+            { t: "C", x1: 560, y1: 3300, x2: 420, y2: 3220, x: 420, y: 3060 },
+            { t: "L", x: 420, y: 1300 },
+            { t: "C", x1: 420, y1: 980, x2: 975, y2: 900, x: 975, y: 640 },
+            { t: "Z" }
+          ];
+          F(bottle, P.tint);
+          S(bottle, P.tintLine, 4, 0.9);
+          const f = G.front;
+          F(rectCmds(f.x, f.y, f.w, f.h), P.main);
+          F(rectCmds(f.x, f.y, f.w, 24), P.accent);
+          F(rectCmds(f.x, f.y + f.h - 24, f.w, 24), P.accent);
+          S(rectCmds(f.x, f.y, f.w, f.h), P.line, 3, 0.8);
+        } else if (state.pkg === "tube"){
+          F(rectCmds(350, 300, 1300, 180), P.darker);
+          for (let x = 392; x < 1620; x += 56) S([{ t: "M", x, y: 318 }, { t: "L", x, y: 462 }], P.line, 4, 0.6);
+          F(rrectCmds(350, 480, 1300, 2140, 54), P.main);
+          S(rrectCmds(350, 480, 1300, 2140, 54), P.line, 3, 0.7);
+          F(rrectCmds(575, 2660, 850, 500, 26), P.dark);
+          for (let y = 2730; y < 3120; y += 66) S([{ t: "M", x: 600, y }, { t: "L", x: 1400, y }], P.line, 4, 0.55);
+        }
+        return items;
+      }
+
+      /* ---------- decor motifs (seeded, clipped to the front panel by construction) ---------- */
+      function rotPt(x, y, deg){
+        const r = deg * Math.PI / 180, c = Math.cos(r), s = Math.sin(r);
+        return [x * c - y * s, x * s + y * c];
+      }
+      function beanCmds(cx, cy, r, rot){
+        const pts = [];
+        for (let i = 0; i < 22; i++){
+          const a = i / 22 * Math.PI * 2;
+          const p = rotPt(Math.cos(a) * r, Math.sin(a) * r * 0.72, rot);
+          pts.push([cx + p[0], cy + p[1]]);
+        }
+        return polyCmds(pts);
+      }
+      function beanCrease(cx, cy, r, rot){
+        const pts = [];
+        for (let i = 0; i <= 10; i++){
+          const t = -1 + i / 5;
+          const p = rotPt(Math.sin(t * 1.9) * r * 0.22, t * r * 0.58, rot);
+          pts.push({ t: i ? "L" : "M", x: cx + p[0], y: cy + p[1] });
+        }
+        return pts;
+      }
+      function leafCmds(cx, cy, len, rot){
+        const m = matMul(matT(cx, cy), matR(rot));
+        const cmds = [
+          { t: "M", x: 0, y: -len / 2 },
+          { t: "Q", x1: len * 0.44, y1: -len * 0.08, x: 0, y: len / 2 },
+          { t: "Q", x1: -len * 0.44, y1: -len * 0.08, x: 0, y: -len / 2 },
+          { t: "Z" }
+        ];
+        return xformCmds(cmds, m);
+      }
+      function hexCmds(cx, cy, r){
+        const pts = [];
+        for (let i = 0; i < 6; i++){
+          const a = i * Math.PI / 3 + Math.PI / 6;
+          pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]);
+        }
+        return polyCmds(pts);
+      }
+      function decorItems(layer){
+        const F = PKG[state.pkg].front;
+        const items = [];
+        const col = layer.color;
+        const hw = F.w / 2, hh = F.h / 2, U = Math.min(F.w, F.h);
+        const fill = (cmds, op) => items.push({ cmds, fill: col, opacity: op == null ? 1 : op });
+        const stroke = (cmds, w, op) => items.push({ cmds, fill: "none", stroke: col, strokeWidth: w, opacity: op == null ? 1 : op });
+        const rnd = seededRand(1234 + F.w * 7 + F.h);
+        switch (layer.motif){
+          case "beans":
+            for (let i = 0; i < 16; i++){
+              const x = (rnd() * 2 - 1) * hw * 0.86, y = (rnd() * 2 - 1) * hh * 0.86, r = U * 0.028 + rnd() * U * 0.02, rot = rnd() * 360;
+              fill(beanCmds(x, y, r, rot), 0.85);
+              items.push({ cmds: beanCrease(x, y, r, rot), fill: "none", stroke: PAL.main, strokeWidth: Math.max(2, r * 0.14), opacity: 0.8 });
+            }
+            break;
+          case "leaves":
+            for (let i = 0; i < 13; i++){
+              const x = (rnd() * 2 - 1) * hw * 0.87, y = (rnd() * 2 - 1) * hh * 0.87;
+              fill(leafCmds(x, y, U * 0.085 + rnd() * U * 0.05, rnd() * 360), 0.8);
+            }
+            break;
+          case "dots": {
+            const cols = 6, rows = Math.max(3, Math.round(6 * F.h / F.w));
+            for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++){
+              const x = -hw + (i + 0.5) * F.w / cols + (rnd() * 2 - 1) * 14;
+              const y = -hh + (j + 0.5) * F.h / rows + (rnd() * 2 - 1) * 14;
+              fill(circleCmds(x, y, U * 0.017), 0.85);
+            }
+            break;
+          }
+          case "waves":
+            for (let j = 0; j < 4; j++){
+              const yBase = -hh * 0.62 + j * hh * 0.42, pts = [];
+              for (let i = 0; i <= 16; i++){
+                const x = -hw + i * F.w / 16;
+                pts.push({ t: i ? "L" : "M", x, y: yBase + Math.sin(x * 0.004 + j * 1.3) * U * 0.03 });
+              }
+              stroke(pts, Math.max(3, U * 0.008), 0.8);
+            }
+            break;
+          case "grain":
+            for (let i = 0; i < 240; i++){
+              fill(circleCmds((rnd() * 2 - 1) * hw * 0.96, (rnd() * 2 - 1) * hh * 0.96, 2.5 + rnd() * 3.5), 0.7);
+            }
+            break;
+          case "rings":
+            for (const [cx, cy, rMax] of [[-hw * 0.74, -hh * 0.74, U * 0.19], [hw * 0.8, hh * 0.78, U * 0.14]]){
+              for (let r = U * 0.035; r < rMax; r += U * 0.038) stroke(circleCmds(cx, cy, r), Math.max(2.5, U * 0.006), 0.75);
+            }
+            break;
+          case "stars":
+            for (let i = 0; i < 12; i++){
+              const x = (rnd() * 2 - 1) * hw * 0.87, y = (rnd() * 2 - 1) * hh * 0.87, r = U * 0.02 + rnd() * U * 0.016;
+              fill(starCmds(x, y, r, r * 0.34, 4, 45), 0.85);
+            }
+            break;
+          case "hex": {
+            const r = U * 0.052, dx = r * 1.74, dy = r * 1.5;
+            let row = 0;
+            for (let y = -hh + r; y < hh - r * 0.4; y += dy, row++){
+              for (let x = -hw + r + (row % 2 ? dx / 2 : 0); x < hw - r * 0.4; x += dx) stroke(hexCmds(x, y, r * 0.92), Math.max(2.5, U * 0.005), 0.8);
+            }
+            break;
+          }
+          case "bands":
+            fill(rectCmds(-hw, -hh + F.h * 0.02, F.w, F.h * 0.045), 0.95);
+            fill(rectCmds(-hw, hh - F.h * 0.065, F.w, F.h * 0.045), 0.95);
+            break;
+          default: break;
+        }
+        return items;
+      }
+
+      /* ---------- compose: build the layer stack from state ---------- */
+      function fitTextWidth(layer, frac){
+        const F = PKG[state.pkg].front;
+        const bb = layerBBox(layer);
+        if (bb.w > F.w * frac && layer.size){
+          layer.size = Math.max(16, layer.size * (F.w * frac) / bb.w);
+        }
+      }
+      async function compose(){
+        const PR = PRODUCTS[state.prod], ST = STYLES[state.style];
+        await Promise.all([loadFont(ST.brand.fam, ST.brand.weight), loadFont(ST.prod.fam, ST.prod.weight), loadFont(ST.det.fam, ST.det.weight)]);
+        derivePalette();
+        const G = PKG[state.pkg];
+        W = G.w; H = G.h;
+        const F = G.front, cx = F.x + F.w / 2, U = Math.min(F.w, F.h);
+        const C = state.content;
+        const wide = F.w > F.h * 1.25;
+        const layers = [];
+        layers.push(mkLayer("body", G.label + " body", {}));
+        const motif = ST.motifOverride || PR.motif;
+        layers.push(mkLayer("decor", "Decor — " + motif, { motif, color: mixHex(PAL.accent, PAL.main, 0.22), derivedColor: true, x: cx, y: F.y + F.h / 2, opacity: motif === "bands" ? 0.92 : 0.5 }));
+        const maxW = F.w * (wide ? 0.58 : 0.86);
+        if (state.pkg === "box"){
+          const SD = G.side, scx = SD.x + SD.w / 2, scy = SD.y + SD.h / 2;
+          const sideBrand = mkLayer("text", "Side brand", { text: C.brand, fam: ST.det.fam, weight: ST.det.weight, size: U * 0.058, spacing: U * 0.006, color: PAL.ink, upper: true, wrap: false, maxW: SD.h * 0.84, x: scx - U * 0.05, y: scy, rotation: -90 });
+          const sideProduct = mkLayer("text", "Side product", { text: C.product, fam: ST.det.fam, weight: ST.det.weight, size: U * 0.04, spacing: U * 0.004, color: PAL.inkSoft, upper: true, wrap: false, maxW: SD.h * 0.84, x: scx + U * 0.05, y: scy, rotation: -90 });
+          layers.push(sideBrand, sideProduct);
+        }
+        const brand = mkLayer("text", "Brand", { text: C.brand, fam: ST.brand.fam, weight: ST.brand.weight, size: U * ST.brandK, spacing: U * ST.brandK * (ST.brandSpacing || 0), color: PAL.ink, derivedColor: true, upper: !!ST.upper, maxW, x: cx, y: 0 });
+        const product = mkLayer("text", "Product", { text: C.product, fam: ST.prod.fam, weight: ST.prod.weight, size: U * ST.prodK, spacing: U * ST.prodK * 0.02, color: ST.prodColor === "accent" ? PAL.accent : PAL.ink, derivedColor: true, upper: false, maxW, x: cx, y: 0 });
+        const tagline = mkLayer("text", "Tagline", { text: C.tagline, fam: ST.det.fam, weight: ST.det.weight, size: U * 0.05, spacing: U * 0.008, color: PAL.inkSoft, derivedColor: true, upper: true, maxW, x: cx, y: 0 });
+        const badge = mkLayer("badge", "Badge", { text: C.badge, shape: ST.badgeShape, size: U * 0.092, fill: PAL.accent, derivedFill: true, textColor: inkOn(PAL.accent), fam: ST.det.fam, weight: ST.det.weight, x: 0, y: 0 });
+        const info = mkLayer("details", "Label info", { text: C.info + "\n" + PR.info2, fam: ST.det.fam, weight: ST.det.weight, size: U * 0.042, spacing: U * 0.004, color: PAL.inkSoft, derivedColor: true, upper: true, rule: state.style !== "bold" && state.style !== "minimal", ruleColor: PAL.accent, x: cx, y: 0 });
+        layers.push(brand, product, tagline, badge, info);
+        const fr = wide ? { brand: 0.27, product: 0.55, tagline: 0.745, info: 0.885 } : { brand: 0.275, product: 0.475, tagline: 0.605, info: 0.885 };
+        brand.y = F.y + F.h * fr.brand;
+        product.y = F.y + F.h * fr.product;
+        tagline.y = F.y + F.h * fr.tagline;
+        info.y = F.y + F.h * fr.info;
+        if (wide){ badge.x = F.x + F.w * 0.865; badge.y = F.y + F.h * 0.27; }
+        else { badge.x = F.x + F.w * 0.845; badge.y = F.y + badge.size + F.h * 0.035; }
+        for (const l of layers){
+          if (l.name === "Side brand" || l.name === "Side product"){
+            const bb = layerBBox(l);
+            const lim = G.side.h * 0.86;
+            if (bb.h > lim && bb.h > 0) l.size *= lim / bb.h;
+          }
+        }
+        state.layers = layers;
+        state.selectedId = brand.id;
+        fitTextWidth(brand, wide ? 0.62 : 0.8);
+        fitTextWidth(product, 0.9);
+        genMetadata();
+      }
+
+      /* ---------- metadata (exactly 45 keywords) ---------- */
+      function kwList(){ return $("metaKw").value.split(",").map((s) => s.trim()).filter(Boolean); }
+      function updateKwCount(){
+        const n = kwList().length, el = $("kwCount");
+        el.textContent = n + " / 45";
+        el.classList.toggle("bad", n !== 45);
+      }
+      function genMetadata(){
+        const PR = PRODUCTS[state.prod], G = PKG[state.pkg], ST = STYLES[state.style];
+        const brand = state.content.brand || PR.brand;
+        const prodName = state.content.product || PR.product;
+        $("metaTitle").value = prodName + " packaging design — " + G.label.toLowerCase() + " dieline artwork, " + ST.label.toLowerCase() + " style (" + brand + ")";
+        $("metaDesc").value = "Flat dieline-style packaging artwork for " + prodName + " by " + brand + ": a " + G.label.toLowerCase() + " design in a " + ST.label.toLowerCase() + " style with brand, product and label text as outlined vector paths. Front panel, side panels and seals composed in one print-size design at 300 DPI.";
+        const kw = [];
+        const add = (s) => { const t = String(s).toLowerCase().trim(); if (t && !kw.includes(t)) kw.push(t); };
+        PR.kw.forEach(add);
+        ["packaging design", "package design", "product packaging", "label design", "packaging mockup", "dieline artwork", G.label.toLowerCase() + " packaging", state.prod + " packaging", ST.label.toLowerCase() + " packaging", "branding design", "retail packaging", "product label", "package branding", "commercial packaging", "print ready artwork", "vector packaging", "packaging template", "brand identity", "label artwork", "front panel design", "packaging illustration", "consumer goods packaging", "shelf ready packaging", "premium packaging", "modern packaging design", "packaging concept", "editable packaging", "custom packaging design", "package label design", "product branding design", "packaging artwork", "design template", "vector illustration", "graphic design", "marketing material", "advertising design", "store branding", "merchandising", "ecommerce packaging", "stock vector"].forEach(add);
+        while (kw.length > 45) kw.pop();
+        $("metaKw").value = kw.join(", ");
+        updateKwCount();
+      }
+
+      /* ---------- serializers ---------- */
+      function escXml(s){ return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+      function itemAttrs(it){
+        let a = " fill=\"" + (it.fill || "none") + "\"";
+        if (it.stroke) a += " stroke=\"" + it.stroke + "\" stroke-width=\"" + R2(it.strokeWidth || 2) + "\" stroke-linecap=\"round\" stroke-linejoin=\"round\"";
+        if (it.dash) a += " stroke-dasharray=\"" + it.dash.join(" ") + "\"";
+        if (it.opacity != null && it.opacity < 0.999) a += " opacity=\"" + R2(it.opacity) + "\"";
+        return a;
+      }
+      function buildSVGString(){
+        const items = designItems();
+        const kw = kwList();
+        let s = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"" + W + "\" height=\"" + H + "\" viewBox=\"0 0 " + W + " " + H + "\">\n";
+        s += "<title>" + escXml($("metaTitle").value) + "</title>\n";
+        s += "<desc>" + escXml($("metaDesc").value) + "</desc>\n";
+        s += "<metadata>\n<rdf:RDF xmlns:rdf=\"http://www.w3.org/1999/02/22-rdf-syntax-ns#\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\" xmlns:photoshop=\"http://ns.adobe.com/photoshop/1.0/\" xmlns:xmp=\"http://ns.adobe.com/xap/1.0/\">\n<rdf:Description rdf:about=\"\">\n<dc:title><rdf:Alt><rdf:li xml:lang=\"x-default\">" + escXml($("metaTitle").value) + "</rdf:li></rdf:Alt></dc:title>\n<dc:description><rdf:Alt><rdf:li xml:lang=\"x-default\">" + escXml($("metaDesc").value) + "</rdf:li></rdf:Alt></dc:description>\n<dc:subject><rdf:Bag>" + kw.map((k) => "<rdf:li>" + escXml(k) + "</rdf:li>").join("") + "</rdf:Bag></dc:subject>\n<photoshop:Keywords>" + escXml(kw.join("; ")) + "</photoshop:Keywords>\n</rdf:Description>\n</rdf:RDF>\n</metadata>\n";
+        s += "<rect width=\"" + W + "\" height=\"" + H + "\" fill=\"#ffffff\"/>";
+        for (const it of items) s += "<path d=\"" + cmdsToPathD(it.cmds) + "\"" + itemAttrs(it) + "/>";
+        s += "\n</svg>";
+        return s;
+      }
+      function epsCmds(cmds, L){
+        let started = false;
+        for (const c of cmds){
+          if (c.t === "M"){ L.push(R2(c.x) + " " + R2(c.y) + " M"); started = true; }
+          else if (c.t === "L") L.push(R2(c.x) + " " + R2(c.y) + " L");
+          else if (c.t === "C") L.push(R2(c.x1) + " " + R2(c.y1) + " " + R2(c.x2) + " " + R2(c.y2) + " " + R2(c.x) + " " + R2(c.y) + " C");
+          else if (c.t === "Q") L.push(R2(c.x1) + " " + R2(c.y1) + " " + R2(c.x) + " " + R2(c.y) + " Q");
+          else if (c.t === "Z") L.push("closepath");
+        }
+        return started;
+      }
+      function epsColor(hex){
+        const c = hexToRgb(hex) || { r: 0, g: 0, b: 0 };
+        return R2(c.r / 255) + " " + R2(c.g / 255) + " " + R2(c.b / 255);
+      }
+      function buildEPS(){
+        const items = designItems();
+        const L = [];
+        L.push("%!PS-Adobe-3.0 EPSF-3.0");
+        L.push("%%Creator: Packaging Design Studio");
+        L.push("%%Title: " + String($("metaTitle").value || "Packaging design").replace(/[\r\n]+/g, " ").slice(0, 200));
+        L.push("%%BoundingBox: 0 0 " + W + " " + H);
+        L.push("%%HiResBoundingBox: 0.000000 0.000000 " + W.toFixed(6) + " " + H.toFixed(6));
+        L.push("%%EndComments");
+        L.push("%%BeginProlog");
+        L.push("/M { moveto } def /L { lineto } def /C { curveto } def");
+        L.push("/Q { /y2 exch def /x2 exch def /y1 exch def /x1 exch def currentpoint /y0 exch def /x0 exch def x0 x1 add 2 mul 3 div y0 y1 add 2 mul 3 div x2 x1 add 2 mul 3 div y2 y1 add 2 mul 3 div x2 y2 curveto } def");
+        L.push("%%EndProlog");
+        L.push("gsave");
+        L.push("0 " + H + " translate 1 -1 scale");
+        L.push("1 1 1 setrgbcolor");
+        L.push("newpath 0 0 moveto " + W + " 0 lineto " + W + " " + H + " lineto 0 " + H + " lineto closepath fill");
+        for (const it of items){
+          const path = [];
+          if (!epsCmds(it.cmds, path) || !path.length) continue;
+          const hasStroke = !!it.stroke;
+          const op = it.opacity == null ? 1 : it.opacity;
+          L.push("newpath");
+          for (const ln of path) L.push(ln);
+          if (op < 0.999) L.push(R2(op) + " setopacityalpha");
+          if (it.dash && hasStroke) L.push("[" + it.dash.join(" ") + "] 0 setdash");
+          if (hasStroke){
+            L.push(epsColor(it.stroke) + " setrgbcolor");
+            L.push(R2(it.strokeWidth || 2) + " setlinewidth 1 setlinecap 1 setlinejoin");
+            L.push("stroke");
+          } else if (it.fill && it.fill !== "none"){
+            L.push(epsColor(it.fill) + " setrgbcolor");
+            L.push("fill");
+          }
+          if (it.dash && hasStroke) L.push("[] 0 setdash");
+          if (op < 0.999) L.push("1 setopacityalpha");
+        }
+        L.push("grestore");
+        L.push("showpage");
+        L.push("%%EOF");
+        return L.join("\n");
+      }
+      function crc32(bytes){
+        let table = crc32.t;
+        if (!table){
+          table = crc32.t = [];
+          for (let n = 0; n < 256; n++){ let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; table[n] = c >>> 0; }
+        }
+        let crc = 0xffffffff;
+        for (let i = 0; i < bytes.length; i++) crc = table[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8);
+        return (crc ^ 0xffffffff) >>> 0;
+      }
+      function pngWithDpi(u8){
+        if (u8.length < 40 || u8[0] !== 0x89 || u8[1] !== 0x50) return u8;
+        const data = new Uint8Array(9);
+        const dv = new DataView(data.buffer);
+        dv.setUint32(0, 11811); dv.setUint32(4, 11811); data[8] = 1;
+        const chunk = new Uint8Array(21);
+        const cdv = new DataView(chunk.buffer);
+        cdv.setUint32(0, 9);
+        chunk[4] = 0x70; chunk[5] = 0x48; chunk[6] = 0x59; chunk[7] = 0x73;
+        chunk.set(data, 8);
+        cdv.setUint32(17, crc32(chunk.subarray(4, 17)));
+        const out = new Uint8Array(u8.length + 21);
+        out.set(u8.subarray(0, 33), 0);
+        out.set(chunk, 33);
+        out.set(u8.subarray(33), 54);
+        return out;
+      }
+      async function exportRaster(){
+        const svg = buildSVGString();
+        const blob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        try {
+          const img = new Image();
+          await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = url; });
+          const cv = document.createElement("canvas");
+          cv.width = W; cv.height = H;
+          const cx2 = cv.getContext("2d");
+          cx2.fillStyle = "#ffffff";
+          cx2.fillRect(0, 0, W, H);
+          cx2.drawImage(img, 0, 0, W, H);
+          const blobPng = await new Promise((res) => cv.toBlob(res, "image/png"));
+          const buf = new Uint8Array(await blobPng.arrayBuffer());
+          return new Blob([pngWithDpi(buf)], { type: "image/png" });
+        } finally { URL.revokeObjectURL(url); }
+      }
+      function csvCell(s){ return "\"" + String(s == null ? "" : s).replace(/"/g, "\"\"") + "\""; }
+      function buildCSV(){
+        const rows = [["File name", "Title", "Description", "Keywords"]];
+        rows.push([fileBase() + ".svg", $("metaTitle").value, $("metaDesc").value, kwList().join(", ")]);
+        return rows.map((r) => r.map(csvCell).join(",")).join("\r\n");
+      }
+      function fileBase(){
+        const v = $("fileName").value.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+        return v || "packaging-design";
+      }
+      function downloadBlob(blob, name){
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = name;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 400);
+      }
+      const FMT_NOTES = {
+        svg: "True vector: every letter is an outlined path — zero live text elements in the file.",
+        eps: "Vector EPS for print workflows: same outlined paths, RGB colour.",
+        png: "Raster at full print size — " + "300 DPI tagged, white background.",
+        csv: "Metadata sidecar: file name, title, description and all 45 keywords for stock upload."
+      };
+      async function doExport(){
+        const st = $("exportStatus");
+        const fmt = state.exportFmt, base = fileBase();
+        st.className = "prompt-status"; st.textContent = "Preparing " + fmt.toUpperCase() + "…";
+        try {
+          if (fmt === "svg") downloadBlob(new Blob([buildSVGString()], { type: "image/svg+xml;charset=utf-8" }), base + ".svg");
+          else if (fmt === "eps") downloadBlob(new Blob([buildEPS()], { type: "application/postscript" }), base + ".eps");
+          else if (fmt === "png") downloadBlob(await exportRaster(), base + ".png");
+          else downloadBlob(new Blob([buildCSV()], { type: "text/csv;charset=utf-8" }), base + "-metadata.csv");
+          st.className = "prompt-status ok";
+          st.textContent = "Exported " + base + (fmt === "csv" ? "-metadata.csv" : "." + fmt) + " — " + W + " × " + H + " px" + (fmt === "png" || fmt === "svg" ? " at 300 DPI." : ".");
+        } catch (e) {
+          st.className = "prompt-status err";
+          st.textContent = "Export failed: " + (e && e.message ? e.message : e);
+        }
+      }
+
+      /* ---------- stage rendering ---------- */
+      const SVGNS = "http://www.w3.org/2000/svg";
+      function drawStage(){
+        const svg = $("stageSvg");
+        svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+        while (svg.firstChild) svg.removeChild(svg.firstChild);
+        const bg = document.createElementNS(SVGNS, "rect");
+        bg.setAttribute("width", W); bg.setAttribute("height", H); bg.setAttribute("fill", "#ffffff");
+        svg.appendChild(bg);
+        for (const layer of state.layers){
+          if (layer.visible === false) continue;
+          const g = document.createElementNS(SVGNS, "g");
+          g.dataset.layerId = layer.id;
+          g.setAttribute("class", "layer-hit" + (layer.locked ? " locked" : ""));
+          for (const it of layerItems(layer)){
+            const p = document.createElementNS(SVGNS, "path");
+            p.setAttribute("d", cmdsToPathD(it.cmds));
+            p.setAttribute("fill", it.fill || "none");
+            if (it.stroke){
+              p.setAttribute("stroke", it.stroke);
+              p.setAttribute("stroke-width", it.strokeWidth || 2);
+              p.setAttribute("stroke-linecap", "round");
+              p.setAttribute("stroke-linejoin", "round");
+            }
+            if (it.dash) p.setAttribute("stroke-dasharray", it.dash.join(" "));
+            if (it.opacity != null && it.opacity < 0.999) p.setAttribute("opacity", R2(it.opacity));
+            g.appendChild(p);
+          }
+          const bb = layerBBox(layer);
+          if (bb.w > 0 && bb.h > 0){
+            const hit = document.createElementNS(SVGNS, "rect");
+            hit.setAttribute("x", bb.x); hit.setAttribute("y", bb.y);
+            hit.setAttribute("width", bb.w); hit.setAttribute("height", bb.h);
+            hit.setAttribute("fill", "rgba(0,0,0,0)");
+            g.appendChild(hit);
+          }
+          g.addEventListener("pointerdown", (ev) => onLayerPointerDown(ev, layer.id));
+          svg.appendChild(g);
+        }
+        drawSelection(svg);
+      }
+      function drawSelection(svg){
+        const layer = findLayer(state.selectedId);
+        if (!layer || layer.visible === false) return;
+        const bb = layerBBox(layer);
+        if (!bb.w) return;
+        const pad = Math.max(14, W * 0.006);
+        const r = document.createElementNS(SVGNS, "rect");
+        r.setAttribute("x", bb.x - pad); r.setAttribute("y", bb.y - pad);
+        r.setAttribute("width", bb.w + pad * 2); r.setAttribute("height", bb.h + pad * 2);
+        r.setAttribute("fill", "none"); r.setAttribute("stroke", "#141a24");
+        r.setAttribute("stroke-width", Math.max(3, W * 0.0016));
+        r.setAttribute("stroke-dasharray", "18 12"); r.setAttribute("pointer-events", "none");
+        svg.appendChild(r);
+        if (layer.locked || layer.kind === "body") return;
+        const hs = Math.max(34, W * 0.014);
+        const h = document.createElementNS(SVGNS, "rect");
+        h.setAttribute("x", bb.x + bb.w + pad - hs / 2); h.setAttribute("y", bb.y + bb.h + pad - hs / 2);
+        h.setAttribute("width", hs); h.setAttribute("height", hs);
+        h.setAttribute("fill", "#141a24"); h.setAttribute("stroke", "#ffffff"); h.setAttribute("stroke-width", 4);
+        h.setAttribute("rx", 8); h.id = "selHandle";
+        h.addEventListener("pointerdown", (ev) => onHandlePointerDown(ev, layer.id));
+        svg.appendChild(h);
+      }
+      function renderDetails(){
+        const G = PKG[state.pkg];
+        const rows = [
+          ["Package", G.label + " dieline"],
+          ["Artboard", W + " × " + H + " px"],
+          ["Print size", (W / 300).toFixed(2) + " × " + (H / 300).toFixed(2) + " in @300 DPI"],
+          ["Product", PRODUCTS[state.prod].label],
+          ["Style", STYLES[state.style].label],
+          ["Panel", state.palette.main],
+          ["Accent", state.palette.accent],
+          ["Text", state.palette.ink],
+          ["Layers", String(state.layers.length)],
+          ["Keywords", kwList().length + " / 45"]
+        ];
+        $("detailList").innerHTML = rows.map(([k, v]) => "<li><span class=\"k\">" + k + "</span><span class=\"v\">" + v + "</span></li>").join("");
+      }
+      function renderLayerList(){
+        const ul = $("layerList");
+        ul.innerHTML = "";
+        [...state.layers].reverse().forEach((layer) => {
+          const li = document.createElement("li");
+          li.className = (layer.id === state.selectedId ? "selected " : "") + (layer.visible === false ? "is-hidden " : "") + (layer.locked ? "is-locked" : "");
+          const dotColor = layer.kind === "body" ? PAL.main : layer.kind === "decor" ? layer.color : layer.kind === "badge" ? layer.fill : (layer.color || "#cccccc");
+          const dot = document.createElement("span");
+          dot.className = "el-dot"; dot.style.background = dotColor || "#cccccc";
+          const nm = document.createElement("span");
+          nm.className = "el-name"; nm.textContent = layer.name;
+          li.appendChild(dot); li.appendChild(nm);
+          const mkBtn = (label, title, on, fn) => {
+            const b = document.createElement("button");
+            b.type = "button"; b.className = "el-act" + (on ? " on" : "");
+            b.textContent = label; b.title = title;
+            b.addEventListener("click", (ev) => { ev.stopPropagation(); fn(); });
+            return b;
+          };
+          li.appendChild(mkBtn(layer.visible === false ? "○" : "◉", "Show / hide layer", layer.visible !== false, () => { layer.visible = layer.visible === false ? true : false; commitHistory(); renderAll(); syncLayerPanel(); }));
+          li.appendChild(mkBtn("⚷", "Lock / unlock layer", !!layer.locked, () => { layer.locked = !layer.locked; commitHistory(); renderAll(); syncLayerPanel(); }));
+          li.addEventListener("click", () => selectLayer(layer.id));
+          ul.appendChild(li);
+        });
+      }
+      function renderAll(){
+        drawStage();
+        renderLayerList();
+        renderDetails();
+      }
+
+      /* ---------- history (undo / redo) ---------- */
+      const hist = { stack: [], idx: -1 };
+      function snapshot(){
+        return JSON.stringify({ prod: state.prod, pkg: state.pkg, style: state.style, palette: state.palette, content: state.content, layers: state.layers, selectedId: state.selectedId, guides: state.guides });
+      }
+      function resetHistory(){ hist.stack = [snapshot()]; hist.idx = 0; syncUndoBtns(); }
+      function commitHistory(){
+        hist.stack = hist.stack.slice(0, hist.idx + 1);
+        hist.stack.push(snapshot());
+        if (hist.stack.length > 80) hist.stack.shift();
+        hist.idx = hist.stack.length - 1;
+        syncUndoBtns();
+      }
+      function applySnapshot(json){
+        const s = JSON.parse(json);
+        state.prod = s.prod; state.pkg = s.pkg; state.style = s.style;
+        state.palette = s.palette; state.content = s.content; state.layers = s.layers;
+        state.selectedId = s.selectedId; state.guides = s.guides !== false;
+        const G = PKG[state.pkg]; W = G.w; H = G.h;
+        derivePalette();
+        syncAllUI(); renderAll(); syncLayerPanel();
+      }
+      function undo(){ if (hist.idx > 0){ hist.idx--; applySnapshot(hist.stack[hist.idx]); syncUndoBtns(); } }
+      function redo(){ if (hist.idx < hist.stack.length - 1){ hist.idx++; applySnapshot(hist.stack[hist.idx]); syncUndoBtns(); } }
+      function syncUndoBtns(){ $("undoBtn").disabled = hist.idx <= 0; $("redoBtn").disabled = hist.idx >= hist.stack.length - 1; }
+
+      /* ---------- layer selection + edit panel ---------- */
+      function selectLayer(id){
+        state.selectedId = id;
+        renderLayerList();
+        drawStage();
+        syncLayerPanel();
+      }
+      function buildFontSelect(layer){
+        const sel = $("lfFont");
+        sel.innerHTML = "";
+        const fams = [];
+        for (const [key, def] of Object.entries(FONT_DEFS)) fams.push({ value: key, label: def.label, weights: Object.keys(def.weights) });
+        for (const [name, def] of Object.entries(dynFonts)) fams.push({ value: name, label: def.label + " (loaded)", weights: def.weights || ["400"] });
+        if (layer && !fams.some((f) => f.value === layer.fam)) fams.push({ value: layer.fam, label: layer.fam, weights: [layer.weight] });
+        for (const f of fams){
+          const o = document.createElement("option");
+          o.value = f.value; o.textContent = f.label;
+          sel.appendChild(o);
+        }
+        if (layer) sel.value = layer.fam;
+        buildWeightSelect(layer);
+      }
+      function buildWeightSelect(layer){
+        const sel = $("lfWeight");
+        sel.innerHTML = "";
+        if (!layer) return;
+        let weights = [];
+        if (FONT_DEFS[layer.fam]) weights = Object.keys(FONT_DEFS[layer.fam].weights);
+        else if (dynFonts[layer.fam]) weights = dynFonts[layer.fam].weights || ["400"];
+        if (!weights.includes(String(layer.weight))) weights = [String(layer.weight), ...weights];
+        for (const w of weights){
+          const o = document.createElement("option");
+          o.value = w; o.textContent = w;
+          sel.appendChild(o);
+        }
+        sel.value = String(layer.weight);
+      }
+      function syncLayerPanel(){
+        const layer = findLayer(state.selectedId);
+        const sec = $("layerSection");
+        if (!layer){ sec.hidden = true; return; }
+        sec.hidden = false;
+        $("h-layer").textContent = "Layer — " + layer.name;
+        const isText = layer.kind === "text", isBadge = layer.kind === "badge", isDetails = layer.kind === "details";
+        const isBody = layer.kind === "body", isDecor = layer.kind === "decor";
+        $("lfTextWrap").hidden = !(isText || isBadge || isDetails);
+        $("lfFontWrap").hidden = !(isText || isBadge || isDetails);
+        $("lfWeightWrap").hidden = !(isText || isBadge || isDetails);
+        $("lfSizeWrap").hidden = !(isText || isDetails);
+        $("lfScaleWrap").hidden = isBody || isText || isDetails;
+        $("lfSpacingWrap").hidden = !(isText || isDetails);
+        $("lfRotateWrap").hidden = isBody;
+        $("lfColorWrap").hidden = false;
+        if (isText || isBadge || isDetails){
+          if (document.activeElement !== $("lfText")) $("lfText").value = layer.text || "";
+          buildFontSelect(layer);
+        }
+        if (isText || isDetails){
+          $("lfSize").value = Math.round(layer.size || 100);
+          $("lfSizeVal").textContent = Math.round(layer.size || 100);
+          $("lfSpacing").value = Math.round(layer.spacing || 0);
+          $("lfSpacingVal").textContent = Math.round(layer.spacing || 0);
+        }
+        if (!isBody && !isText && !isDetails){
+          $("lfScale").value = Math.round((layer.scale || 1) * 100);
+          $("lfScaleVal").textContent = Math.round((layer.scale || 1) * 100) + "%";
+        }
+        if (!isBody){
+          $("lfRotate").value = Math.round(layer.rotation || 0);
+          $("lfRotateVal").textContent = Math.round(layer.rotation || 0) + "°";
+        }
+        const col = isBody ? state.palette.main : isBadge ? layer.fill : layer.color;
+        if (col){ $("lfColorPick").value = col; $("lfColorHex").value = col; }
+        $("lfOpacity").value = Math.round((layer.opacity == null ? 1 : layer.opacity) * 100);
+        $("lfOpacityVal").textContent = Math.round((layer.opacity == null ? 1 : layer.opacity) * 100) + "%";
+        $("lfVisible").checked = layer.visible !== false;
+        $("lfLocked").checked = !!layer.locked;
+        $("lfDelete").disabled = isBody;
+        $("lfDup").disabled = isBody;
+      }
+      async function applyFontDef(layer, fam, weight){
+        let ot = null;
+        if (FONT_DEFS[fam]) ot = await loadFont(fam, String(weight));
+        else ot = await loadDynFont(fam, String(weight));
+        if (ot){ layer.fam = fam; layer.weight = String(weight); }
+        return ot;
+      }
+      async function applyCatalogueFont(entry){
+        const layer = findLayer(state.selectedId) || state.layers.find((l) => l.kind === "text");
+        const st = $("fontStatus");
+        if (!layer || !["text", "badge", "details"].includes(layer.kind)){
+          st.className = "prompt-status err";
+          st.textContent = "Select a text, badge or info layer first — fonts apply to the selected layer.";
+          return;
+        }
+        const weights = entry.weights && entry.weights.length ? entry.weights : ["400"];
+        const weight = weights.includes("700") ? "700" : (weights.includes("400") ? "400" : weights[0]);
+        st.className = "prompt-status";
+        st.textContent = "Loading " + entry.family + "…";
+        const otApplied = await applyFontDef(layer, entry.family, weight);
+        if (!otApplied){
+          st.className = "prompt-status err";
+          st.textContent = "Could not load “" + entry.family + "” — the font file was not reachable. Your design is unchanged; try another family or check the connection.";
+          return;
+        }
+        st.className = "prompt-status ok";
+        st.textContent = "Font set to " + entry.family + " " + weight + " on “" + layer.name + "”. It will be outlined in exports.";
+        commitHistory();
+        renderAll();
+        syncLayerPanel();
+      }
+
+      /* ---------- layer actions ---------- */
+      function duplicateLayer(id){
+        const layer = findLayer(id);
+        if (!layer || layer.kind === "body") return null;
+        const copy = JSON.parse(JSON.stringify(layer));
+        copy.id = layer.kind + "_" + (++layerSeq);
+        copy.name = layer.name + " copy";
+        copy.x = (copy.x || 0) + 46;
+        copy.y = (copy.y || 0) + 46;
+        const idx = state.layers.indexOf(layer);
+        state.layers.splice(idx + 1, 0, copy);
+        state.selectedId = copy.id;
+        commitHistory(); renderAll(); syncLayerPanel();
+        return copy;
+      }
+      function deleteLayer(id){
+        const layer = findLayer(id);
+        if (!layer || layer.kind === "body") return false;
+        state.layers = state.layers.filter((l) => l.id !== id);
+        if (state.selectedId === id) state.selectedId = state.layers.length ? state.layers[state.layers.length - 1].id : null;
+        commitHistory(); renderAll(); syncLayerPanel();
+        return true;
+      }
+      function moveLayer(id, dir){
+        const idx = state.layers.findIndex((l) => l.id === id);
+        const j = idx + dir;
+        if (idx < 0 || j < 0 || j >= state.layers.length) return false;
+        const t = state.layers[idx];
+        state.layers[idx] = state.layers[j];
+        state.layers[j] = t;
+        commitHistory(); renderAll(); syncLayerPanel();
+        return true;
+      }
+      function layerAction(id, action){
+        const layer = findLayer(id);
+        if (!layer) return false;
+        if (action === "hide"){ layer.visible = false; commitHistory(); renderAll(); syncLayerPanel(); return true; }
+        if (action === "show"){ layer.visible = true; commitHistory(); renderAll(); syncLayerPanel(); return true; }
+        if (action === "lock"){ layer.locked = true; commitHistory(); renderAll(); syncLayerPanel(); return true; }
+        if (action === "unlock"){ layer.locked = false; commitHistory(); renderAll(); syncLayerPanel(); return true; }
+        if (action === "duplicate") return !!duplicateLayer(id);
+        if (action === "delete") return deleteLayer(id);
+        if (action === "up") return moveLayer(id, 1);
+        if (action === "down") return moveLayer(id, -1);
+        return false;
+      }
+
+      /* ---------- stage pointer editing (drag / resize) ---------- */
+      function svgPoint(ev){
+        const svg = $("stageSvg");
+        const pt = svg.createSVGPoint();
+        pt.x = ev.clientX; pt.y = ev.clientY;
+        const m = svg.getScreenCTM();
+        if (!m) return { x: 0, y: 0 };
+        const p = pt.matrixTransform(m.inverse());
+        return { x: p.x, y: p.y };
+      }
+      let dragCtx = null;
+      function onLayerPointerDown(ev, id){
+        const layer = findLayer(id);
+        if (!layer) return;
+        selectLayer(id);
+        if (layer.locked || layer.kind === "body") return;
+        ev.preventDefault();
+        const p = svgPoint(ev);
+        dragCtx = { id, mode: "move", startX: p.x, startY: p.y, origX: layer.x, origY: layer.y, moved: false };
+        window.addEventListener("pointermove", onDragMove);
+        window.addEventListener("pointerup", onDragEnd, { once: true });
+      }
+      function onHandlePointerDown(ev, id){
+        const layer = findLayer(id);
+        if (!layer || layer.locked) return;
+        ev.preventDefault();
+        ev.stopPropagation();
+        selectLayer(id);
+        const p = svgPoint(ev);
+        const d0 = Math.max(10, Math.hypot(p.x - layer.x, p.y - layer.y));
+        dragCtx = { id, mode: "scale", d0, origScale: layer.scale || 1, moved: false };
+        window.addEventListener("pointermove", onDragMove);
+        window.addEventListener("pointerup", onDragEnd, { once: true });
+      }
+      function onDragMove(ev){
+        if (!dragCtx) return;
+        const layer = findLayer(dragCtx.id);
+        if (!layer) return;
+        const p = svgPoint(ev);
+        if (dragCtx.mode === "move"){
+          layer.x = dragCtx.origX + (p.x - dragCtx.startX);
+          layer.y = dragCtx.origY + (p.y - dragCtx.startY);
+          if (Math.abs(p.x - dragCtx.startX) + Math.abs(p.y - dragCtx.startY) > 2) dragCtx.moved = true;
+        } else {
+          const d = Math.max(10, Math.hypot(p.x - layer.x, p.y - layer.y));
+          layer.scale = clamp(dragCtx.origScale * d / dragCtx.d0, 0.2, 4);
+          dragCtx.moved = true;
+          syncLayerPanel();
+        }
+        drawStage();
+      }
+      function onDragEnd(){
+        window.removeEventListener("pointermove", onDragMove);
+        if (dragCtx && dragCtx.moved){ commitHistory(); renderAll(); syncLayerPanel(); }
+        dragCtx = null;
+      }
+
+      /* ---------- prompt parser (deterministic, local) ---------- */
+      const COLOUR_WORDS = {
+        "dark brown": "#3a2317", "dark green": "#2e4a34", "dark blue": "#16283f",
+        black: "#1c1c1e", white: "#ffffff", cream: "#f5ead9", ivory: "#f7f2e7", beige: "#d9c7a7",
+        brown: "#8a5a2b", chocolate: "#4a2c1a", coffee: "#4b2e2a", tan: "#c8a165", kraft: "#c8a165",
+        gold: "#e8b33c", yellow: "#f2c531", orange: "#e07b24", red: "#e03131", burgundy: "#7a2230",
+        maroon: "#6e1423", pink: "#e88bb0", purple: "#6c4ab0", violet: "#7c5cbf", blue: "#2b5ea7",
+        navy: "#16283f", teal: "#17877b", turquoise: "#2bb3a3", green: "#3e7d3a", forest: "#2e4a34",
+        olive: "#7a8b5a", sage: "#a8c686", mint: "#a8d5ba", grey: "#8a8f98", gray: "#8a8f98",
+        charcoal: "#33383f", silver: "#c9ccd1"
+      };
+      const PRODUCT_PHRASES = [["green tea", "tea"], ["herbal tea", "tea"], ["face serum", "cosmetics"], ["soap bar", "soap"], ["dark chocolate", "chocolate"], ["whey protein", "supplements"], ["protein powder", "supplements"]];
+      const PRODUCT_WORDS = [
+        ["coffee", ["coffee", "espresso", "arabica"]], ["tea", ["tea", "matcha", "chai"]],
+        ["snacks", ["snacks", "snack", "chips", "nachos", "crisps", "popcorn"]],
+        ["cosmetics", ["cosmetics", "cosmetic", "serum", "skincare", "cream", "lotion", "beauty"]],
+        ["soap", ["soap"]], ["spices", ["spices", "spice", "paprika", "seasoning", "masala", "turmeric", "cumin"]],
+        ["honey", ["honey"]], ["chocolate", ["chocolate", "cacao", "cocoa"]],
+        ["granola", ["granola", "muesli", "cereal", "oats"]],
+        ["supplements", ["supplements", "supplement", "protein", "vitamins", "vitamin"]]
+      ];
+      const PKG_PHRASES = [["jar label", "jarlabel"], ["bottle label", "bottlelabel"], ["coffee bag", "bag"]];
+      const PKG_WORDS = [["box", "box"], ["pouch", "pouch"], ["bag", "bag"], ["tube", "tube"], ["jar", "jarlabel"], ["bottle", "bottlelabel"]];
+      const STYLE_WORDS = [["minimalist", "minimal"], ["minimal", "minimal"], ["premium", "premium"], ["luxury", "premium"], ["rustic", "rustic"], ["organic", "organic"], ["natural", "organic"], ["bold", "bold"], ["modern", "bold"], ["vintage", "vintage"], ["retro", "vintage"]];
+      const THEME_WORDS = ["fresh", "pure", "healthy", "artisan", "handcrafted", "gourmet", "deluxe", "classic", "elegant", "playful", "tropical", "spicy", "sweet", "floral", "botanical", "eco", "sustainable", "traditional", "exotic", "fragrant", "wholesome", "crunchy"];
+      const STOP_WORDS = new Set(["a", "an", "the", "for", "with", "and", "of", "in", "on", "style", "design", "packaging", "package", "please", "make", "create", "me", "my", "it", "its", "dieline", "mockup", "front", "print", "ready", "size", "sized", "large", "small", "big", "label", "labels", "colours", "colors", "colour", "color", "background", "accent", "text", "panel", "main"]);
+      function blankSpan(s, i, len){ return s.slice(0, i) + " ".repeat(len) + s.slice(i + len); }
+      function roleFor(s, start, end){
+        const before = s.slice(Math.max(0, start - 16), start);
+        const after = s.slice(end, end + 14);
+        if (/accent/.test(before) || /accent/.test(after)) return "accent";
+        if (/text/.test(after) || /text/.test(before)) return "ink";
+        if (/background|panel|main/.test(after) || /background/.test(before)) return "main";
+        return null;
+      }
+      function parsePrompt(raw){
+        const chips = [];
+        const fields = {};
+        const colors = {};
+        let s = " " + String(raw || "").toLowerCase().replace(/\s+/g, " ") + " ";
+        // brand from quotes or brand:/headline:
+        let brand = null;
+        const qm = String(raw || "").match(/["“]([^"”]{1,60})["”]/);
+        const lm = String(raw || "").match(/(?:brand|headline)\s*[:\-]\s*"?([^",.;\n]+)"?/i);
+        if (lm && lm[1] && lm[1].trim()) brand = lm[1].trim();
+        else if (qm) brand = qm[1].trim();
+        if (brand){
+          fields.brand = brand;
+          chips.push("Brand: " + brand);
+          const bi = s.indexOf(brand.toLowerCase());
+          if (bi >= 0) s = blankSpan(s, bi, brand.length);
+          s = s.replace(/(brand|headline)\s*[:\-]/, " ");
+        }
+        // hex colours with roles
+        const hexRe = /#([0-9a-f]{6})\b/g;
+        let hm;
+        const hexMentions = [];
+        while ((hm = hexRe.exec(s))){
+          hexMentions.push({ hex: "#" + hm[1], role: roleFor(s, hm.index, hm.index + hm[0].length), i: hm.index, len: hm[0].length });
+        }
+        for (const m of hexMentions) s = blankSpan(s, m.i, m.len);
+        // product phrases, then words
+        let prodHit = null;
+        for (const [phrase, key] of PRODUCT_PHRASES){
+          const i = s.indexOf(" " + phrase + " ");
+          if (i >= 0){ prodHit = key; s = blankSpan(s, i + 1, phrase.length); break; }
+        }
+        if (!prodHit){
+          outer: for (const [key, words] of PRODUCT_WORDS){
+            for (const w of words){
+              const re = new RegExp("\\b" + w + "\\b");
+              const m = re.exec(s);
+              if (m){ prodHit = key; s = blankSpan(s, m.index, w.length); break outer; }
+            }
+          }
+        }
+        if (prodHit){ fields.prod = prodHit; fields.prodNamed = true; chips.push("Product: " + PRODUCTS[prodHit].label); }
+        // package phrases, then words
+        let pkgHit = null;
+        for (const [phrase, key] of PKG_PHRASES){
+          const i = s.indexOf(" " + phrase + " ");
+          if (i >= 0){ pkgHit = key; s = blankSpan(s, i + 1, phrase.length); break; }
+        }
+        if (!pkgHit){
+          for (const [w, key] of PKG_WORDS){
+            const re = new RegExp("\\b" + w + "\\b");
+            const m = re.exec(s);
+            if (m){ pkgHit = key; s = blankSpan(s, m.index, w.length); break; }
+          }
+        }
+        if (pkgHit){ fields.pkg = pkgHit; chips.push("Package: " + PKG[pkgHit].label); }
+        // style
+        for (const [w, key] of STYLE_WORDS){
+          const re = new RegExp("\\b" + w + "\\b");
+          const m = re.exec(s);
+          if (m){ fields.style = key; s = blankSpan(s, m.index, w.length); chips.push("Style: " + STYLES[key].label + (w === "modern" ? " (modern)" : w === "luxury" ? " (luxury)" : w === "natural" ? " (natural)" : "")); break; }
+        }
+        // colour words
+        const mentions = [];
+        const colourKeys = Object.keys(COLOUR_WORDS).sort((a, b) => b.length - a.length);
+        for (const word of colourKeys){
+          const re = new RegExp("\\b" + word.replace(/ /g, "\\s") + "\\b");
+          const m = re.exec(s);
+          if (m){
+            mentions.push({ hex: COLOUR_WORDS[word], role: roleFor(s, m.index, m.index + m[0].length), i: m.index, end: m.index + m[0].length, word });
+            s = blankSpan(s, m.index, m[0].length);
+          }
+        }
+        mentions.sort((a, b) => a.i - b.i);
+        // "gold on dark brown": colour ON colour -> first is accent, second is main
+        if (mentions.length >= 2 && s.slice(mentions[0].end, mentions[1].i).trim() === "on"){
+          if (!mentions[0].role) mentions[0].role = "accent";
+          if (!mentions[1].role) mentions[1].role = "main";
+        }
+        const allMentions = [...hexMentions.map((m) => ({ hex: m.hex, role: m.role, i: m.i })), ...mentions].sort((a, b) => a.i - b.i);
+        for (const m of allMentions) if (m.role && !colors[m.role]) colors[m.role] = m.hex;
+        for (const m of allMentions){
+          if (m.role) continue;
+          if (!colors.main) colors.main = m.hex;
+          else if (!colors.accent) colors.accent = m.hex;
+          else if (!colors.ink) colors.ink = m.hex;
+        }
+        if (colors.main) chips.push("Panel: " + colors.main);
+        if (colors.accent) chips.push("Accent: " + colors.accent);
+        if (colors.ink) chips.push("Text: " + colors.ink);
+        // theme words -> chips only
+        const themes = [];
+        for (const w of THEME_WORDS){
+          const re = new RegExp("\\b" + w + "\\b");
+          const m = re.exec(s);
+          if (m){ themes.push(w); s = blankSpan(s, m.index, w.length); }
+        }
+        if (themes.length) chips.push("Theme: " + themes.join(", "));
+        // leftovers -> unknown
+        const unknown = [];
+        for (const tok of s.split(/[^a-z0-9]+/)){
+          if (!tok || STOP_WORDS.has(tok) || /^\d+$/.test(tok)) continue;
+          if (!unknown.includes(tok)) unknown.push(tok);
+        }
+        return { fields, colors, chips, unknown, themes };
+      }
+      function renderChips(res){
+        const box = $("parseChips");
+        box.innerHTML = "";
+        if (!res.chips.length && !res.unknown.length){ box.className = "parse-chips"; return; }
+        box.className = "parse-chips show";
+        const lab = document.createElement("span");
+        lab.className = "chip-label"; lab.textContent = "Understood:";
+        box.appendChild(lab);
+        for (const c of res.chips){
+          const el = document.createElement("span");
+          el.className = "chip"; el.textContent = c;
+          box.appendChild(el);
+        }
+        if (res.unknown.length){
+          const lab2 = document.createElement("span");
+          lab2.className = "chip-label"; lab2.textContent = "Not understood:";
+          box.appendChild(lab2);
+          for (const u of res.unknown){
+            const el = document.createElement("span");
+            el.className = "chip unknown"; el.textContent = u;
+            box.appendChild(el);
+          }
+        }
+      }
+      function readFields(){
+        return { brand: $("fBrand").value.trim(), product: $("fProduct").value.trim(), tagline: $("fTagline").value.trim(), badge: $("fBadge").value.trim(), info: $("fInfo").value.trim() };
+      }
+      function suggestFileName(){
+        const c = state.content;
+        const slug = (c.brand + " " + c.product).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+        $("fileName").value = (slug || "packaging-design") + "-" + state.pkg + "-packaging";
+      }
+      async function applyPrompt(commit = true){
+        const st = $("promptStatus");
+        st.className = "prompt-status"; st.textContent = "Designing…";
+        const res = parsePrompt($("promptText").value);
+        const f = readFields();
+        if (res.fields.prod) state.prod = res.fields.prod;
+        const PR = PRODUCTS[state.prod];
+        if (res.fields.pkg) state.pkg = res.fields.pkg;
+        else if (res.fields.prodNamed) state.pkg = PR.pkg;
+        if (res.fields.style) state.style = res.fields.style;
+        else if (res.fields.prodNamed) state.style = PR.style;
+        state.content = {
+          brand: f.brand || res.fields.brand || PR.brand,
+          product: f.product || PR.product,
+          tagline: f.tagline || PR.tagline,
+          badge: f.badge || PR.badge,
+          info: f.info || PR.info
+        };
+        if (res.colors.main || res.colors.accent || res.colors.ink){
+          if (res.colors.main) state.palette.main = res.colors.main;
+          if (res.colors.accent) state.palette.accent = res.colors.accent;
+          if (res.colors.ink) state.palette.ink = res.colors.ink;
+        } else if (res.fields.prodNamed){
+          state.palette = { main: PR.main, accent: PR.accent, ink: PR.ink };
+        }
+        if (!res.colors.ink) guardInkContrast();
+        await compose();
+        suggestFileName();
+        syncAllUI(); renderAll(); syncLayerPanel();
+        if (commit) commitHistory();
+        renderChips(res);
+        st.className = "prompt-status ok";
+        st.textContent = "Design ready — " + PRODUCTS[state.prod].label + " " + PKG[state.pkg].label.toLowerCase() + ", " + STYLES[state.style].label.toLowerCase() + " style." + (res.unknown.length ? " Some words were not understood (see below)." : "");
+        return res;
+      }
+
+      /* ---------- refine (changes only what is named; manual edits carried) ---------- */
+      function captureCarry(){
+        const c = {};
+        for (const l of state.layers){
+          c[l.kind + ":" + l.name] = { x: l.x, y: l.y, scale: l.scale, rotation: l.rotation, opacity: l.opacity, visible: l.visible, locked: l.locked, fam: l.fam, weight: l.weight, size: l.size, spacing: l.spacing, color: l.color, fill: l.fill, textColor: l.textColor, text: l.text, shape: l.shape, motif: l.motif, derivedColor: l.derivedColor, derivedFill: l.derivedFill };
+        }
+        return c;
+      }
+      function applyCarry(carry, keepPositions){
+        for (const l of state.layers){
+          const c = carry[l.kind + ":" + l.name];
+          if (!c) continue;
+          if (keepPositions){ l.x = c.x; l.y = c.y; }
+          l.scale = c.scale; l.rotation = c.rotation; l.opacity = c.opacity; l.visible = c.visible; l.locked = c.locked;
+          if (l.kind === "body") continue;
+          if (c.fam && l.fam){ l.fam = c.fam; l.weight = c.weight; }
+          if (c.size && (l.kind === "text" || l.kind === "details")) l.size = c.size;
+          if (c.spacing != null && (l.kind === "text" || l.kind === "details")) l.spacing = c.spacing;
+          if (c.color && l.color !== undefined && c.derivedColor === false){ l.color = c.color; l.derivedColor = false; }
+          if (l.kind === "badge"){ if (c.fill && c.derivedFill === false){ l.fill = c.fill; l.derivedFill = false; } if (c.textColor && c.derivedFill === false) l.textColor = c.textColor; if (c.shape) l.shape = c.shape; if (c.text) l.text = c.text; }
+          if (l.kind === "decor" && c.motif) l.motif = c.motif;
+        }
+      }
+      async function composePreserving(){
+        const carry = captureCarry();
+        const pkgSame = true;
+        await compose();
+        applyCarry(carry, pkgSame);
+        for (const l of state.layers){
+          if (l.fam && !getOT(l)) await loadFontByName(l.fam, l.weight);
+        }
+        syncAllUI(); renderAll(); syncLayerPanel();
+      }
+      function layerByName(name){ return state.layers.find((l) => l.name === name) || null; }
+      async function refinePrompt(rawText){
+        const st = $("refineStatus");
+        const text = " " + String(rawText || "").toLowerCase().replace(/\s+/g, " ") + " ";
+        const changes = [];
+        let needsCompose = false;
+        let pkgChanged = false;
+        const direct = [];
+        // colours
+        const hexM = text.match(/#([0-9a-f]{6})\b/);
+        let colourHit = null;
+        const colourKeys = Object.keys(COLOUR_WORDS).sort((a, b) => b.length - a.length);
+        for (const word of colourKeys){
+          if (new RegExp("\\b" + word.replace(/ /g, "\\s") + "\\b").test(text)){ colourHit = { hex: COLOUR_WORDS[word], word }; break; }
+        }
+        const hexHit = hexM ? { hex: "#" + hexM[1], word: "#" + hexM[1] } : null;
+        const anyColour = hexHit || colourHit;
+        if (anyColour){
+          let role = "accent";
+          if (/background|panel|main/.test(text)) role = "main";
+          else if (/\btext\b/.test(text)) role = "ink";
+          state.palette[role] = anyColour.hex;
+          if (role === "main") guardInkContrast();
+          changes.push((role === "main" ? "Panel" : role === "ink" ? "Text" : "Accent") + " → " + anyColour.hex);
+          needsCompose = true;
+        }
+        // package / style / product switches
+        for (const [w, key] of PKG_WORDS){
+          if (new RegExp("\\b" + w + "\\b").test(text) && key !== state.pkg){ state.pkg = key; pkgChanged = true; needsCompose = true; changes.push("Package → " + PKG[key].label); break; }
+        }
+        for (const [phrase, key] of PKG_PHRASES){
+          if (text.includes(" " + phrase + " ") && key !== state.pkg){ state.pkg = key; pkgChanged = true; needsCompose = true; if (!changes.some((c) => c.startsWith("Package"))) changes.push("Package → " + PKG[key].label); break; }
+        }
+        for (const [w, key] of STYLE_WORDS){
+          if (new RegExp("\\b" + w + "\\b").test(text) && key !== state.style){ state.style = key; needsCompose = true; changes.push("Style → " + STYLES[key].label); break; }
+        }
+        // size tweaks (direct, no recompose)
+        const sizeM = text.match(/(bigger|larger|smaller|huge|tiny)\s+(brand|product|tagline|badge|text|info)/);
+        if (sizeM){
+          const factor = (sizeM[1] === "bigger" || sizeM[1] === "larger") ? 1.25 : sizeM[1] === "huge" ? 1.5 : sizeM[1] === "tiny" ? 0.6 : 0.8;
+          const target = sizeM[2];
+          direct.push(() => {
+            const apply = (l) => { if (l.kind === "text" || l.kind === "details") l.size *= factor; else l.scale = clamp((l.scale || 1) * factor, 0.2, 4); };
+            if (target === "text") state.layers.filter((l) => l.kind === "text").forEach(apply);
+            else { const l = layerByName(target === "brand" ? "Brand" : target === "product" ? "Product" : target === "tagline" ? "Tagline" : target === "badge" ? "Badge" : "Label info"); if (l) apply(l); }
+          });
+          changes.push("Size: " + target + " ×" + factor);
+        }
+        // hide badge / decor
+        if (/\b(no|remove|hide)\s+badge\b/.test(text)) direct.push(() => { const b = layerByName("Badge"); if (b) b.visible = false; }), changes.push("Badge hidden");
+        if (/\b(no|remove|hide)\s+(decor|pattern|motif)\b/.test(text)) direct.push(() => { const d = state.layers.find((l) => l.kind === "decor"); if (d) d.visible = false; }), changes.push("Decor hidden");
+        if (!changes.length){
+          st.className = "prompt-status err";
+          st.textContent = "Nothing there I can apply yet. Try naming a colour (“accent teal”, “background #101418”), a size (“bigger brand”), a package (“make it a pouch”) or a style (“rustic”).";
+          return false;
+        }
+        if (needsCompose){
+          const carry = captureCarry();
+          await compose();
+          applyCarry(carry, !pkgChanged);
+          for (const l of state.layers){ if (l.fam && !getOT(l)) await loadFontByName(l.fam, l.weight); }
+        }
+        for (const fn of direct) fn();
+        syncAllUI(); renderAll(); syncLayerPanel();
+        commitHistory();
+        st.className = "prompt-status ok";
+        st.textContent = "Refined: " + changes.join(" · ") + ". Everything else stayed exactly as it was.";
+        return true;
+      }
+
+      /* ---------- 3D-look preview (visualisation only) ---------- */
+      async function render3D(){
+        const cv = $("p3dCanvas"), ctx = cv.getContext("2d");
+        const svg = buildSVGString();
+        const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml;charset=utf-8" }));
+        const img = new Image();
+        await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = url; });
+        URL.revokeObjectURL(url);
+        const off = document.createElement("canvas");
+        off.width = W; off.height = H;
+        const octx = off.getContext("2d");
+        octx.fillStyle = "#ffffff"; octx.fillRect(0, 0, W, H);
+        octx.drawImage(img, 0, 0);
+        const cw = cv.width, ch = cv.height;
+        const grad = ctx.createLinearGradient(0, 0, 0, ch);
+        grad.addColorStop(0, "#f4f6f9"); grad.addColorStop(1, "#dde3ea");
+        ctx.fillStyle = grad; ctx.fillRect(0, 0, cw, ch);
+        const poly = (pts, style) => { ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]); ctx.closePath(); ctx.fillStyle = style; ctx.fill(); };
+        const shadow = (cx, cy, rx, ry) => { ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); ctx.fillStyle = "rgba(20,26,36,0.20)"; ctx.fill(); };
+        const drawFace = (src, p0, p1, p2) => {
+          ctx.save();
+          ctx.translate(p0[0], p0[1]);
+          ctx.transform((p1[0] - p0[0]) / src.w, (p1[1] - p0[1]) / src.w, (p2[0] - p0[0]) / src.h, (p2[1] - p0[1]) / src.h, 0, 0);
+          ctx.drawImage(off, src.x, src.y, src.w, src.h, 0, 0, src.w, src.h);
+          ctx.restore();
+        };
+        if (state.pkg === "box"){
+          const G = PKG.box, f = G.front, sd = G.side, tp = G.top;
+          const FW = 400, FH = FW * f.h / f.w, SD = 150, TD = 62;
+          const fx = (cw - FW - SD) / 2 + SD, fy = (ch - FH - TD) / 2 + TD;
+          shadow(fx + (FW - SD) / 2, fy + FH + 30, (FW + SD) * 0.54, 24);
+          drawFace(sd, [fx - SD, fy - TD], [fx, fy], [fx - SD, fy - TD + FH]);
+          poly([[fx - SD, fy - TD], [fx, fy], [fx - SD, fy - TD + FH]], "rgba(0,0,0,0.28)");
+          drawFace(tp, [fx - SD, fy - TD], [fx + FW - SD, fy - TD], [fx, fy]);
+          poly([[fx - SD, fy - TD], [fx + FW - SD, fy - TD], [fx + FW, fy], [fx, fy]], "rgba(255,255,255,0.14)");
+          drawFace(f, [fx, fy], [fx + FW, fy], [fx, fy + FH]);
+        } else {
+          const G = PKG[state.pkg];
+          const src = state.pkg === "pouch" || state.pkg === "bag" ? G.body
+            : state.pkg === "jarlabel" ? { x: 550, y: 110, w: 2500, h: 1864 }
+            : state.pkg === "bottlelabel" ? { x: 420, y: 110, w: 1360, h: 3190 }
+            : { x: 350, y: 300, w: 1300, h: 2860 };
+          const maxW = cw - 260, maxH = ch - 170;
+          const sc = Math.min(maxW / src.w, maxH / src.h);
+          const dw = src.w * sc, dh = src.h * sc;
+          const dx = (cw - dw) / 2, dy = (ch - dh) / 2 - 8;
+          shadow(cw / 2, dy + dh + 26, dw * 0.46, 22);
+          const n = 26;
+          for (let i = 0; i < n; i++){
+            const sx = src.x + i * src.w / n;
+            ctx.drawImage(off, sx, src.y, src.w / n + 1, src.h, dx + i * dw / n, dy + Math.sin(i / n * Math.PI) * 5, dw / n + 1, dh);
+          }
+          const lg = ctx.createLinearGradient(dx, 0, dx + dw, 0);
+          if (state.pkg === "pouch" || state.pkg === "bag"){
+            lg.addColorStop(0, "rgba(0,0,0,0.20)"); lg.addColorStop(0.18, "rgba(255,255,255,0.10)"); lg.addColorStop(0.55, "rgba(255,255,255,0)"); lg.addColorStop(1, "rgba(0,0,0,0.16)");
+          } else {
+            lg.addColorStop(0, "rgba(0,0,0,0.30)"); lg.addColorStop(0.3, "rgba(255,255,255,0.13)"); lg.addColorStop(0.5, "rgba(255,255,255,0)"); lg.addColorStop(0.75, "rgba(0,0,0,0.05)"); lg.addColorStop(1, "rgba(0,0,0,0.32)");
+          }
+          ctx.fillStyle = lg;
+          ctx.fillRect(dx, dy, dw, dh);
+        }
+        return true;
+      }
+
+      /* ---------- UI sync + wiring ---------- */
+      function syncColorUI(role){
+        const v = state.palette[role];
+        const cap = role[0].toUpperCase() + role.slice(1);
+        $("c" + cap + "Pick").value = v;
+        $("c" + cap + "Hex").value = v;
+      }
+      function syncAllUI(){
+        document.querySelectorAll("#pkgGrid button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.pkg === state.pkg)));
+        document.querySelectorAll("#productGrid button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.prod === state.prod)));
+        document.querySelectorAll("#styleSeg button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.style === state.style)));
+        syncColorUI("main"); syncColorUI("accent"); syncColorUI("ink");
+        if (document.activeElement !== $("fBrand")) $("fBrand").value = state.content.brand;
+        if (document.activeElement !== $("fProduct")) $("fProduct").value = state.content.product;
+        if (document.activeElement !== $("fTagline")) $("fTagline").value = state.content.tagline;
+        if (document.activeElement !== $("fBadge")) $("fBadge").value = state.content.badge;
+        if (document.activeElement !== $("fInfo")) $("fInfo").value = state.content.info;
+        $("guidesToggle").checked = state.guides;
+        $("sizeChip").textContent = W + " × " + H + " px";
+        $("zoomSize").textContent = W + " × " + H + " px · " + (W * H / 1e6).toFixed(1) + " MP";
+        $("frame").style.aspectRatio = W + "/" + H;
+        $("artLabel").textContent = "Artboard — " + PRODUCTS[state.prod].label + " " + PKG[state.pkg].label.toLowerCase() + " dieline";
+        document.querySelectorAll(".swatch").forEach((sw) => sw.classList.toggle("active", sw.dataset.hex === state.palette.main));
+      }
+      const SWATCHES = [["Espresso", "#241a17"], ["Forest", "#2e4a34"], ["Burgundy", "#7a2230"], ["Navy", "#16283f"], ["Ember", "#d9481f"], ["Honey gold", "#8a5a13"], ["Cream", "#f2e3c6"], ["Porcelain", "#f3ede6"], ["Charcoal", "#33383f"], ["Olive", "#7a8b5a"]];
+      const EXAMPLES = [
+        "premium coffee bag, brand: \"Ember & Oak\", gold on dark brown",
+        "organic green tea box, brand: \"Silver Leaf\", cream text",
+        "bold snacks pouch \"Crunch Lab\" red and yellow",
+        "minimal cosmetics tube, brand: \"Lumière\", white and gold"
+      ];
+      function wireEverything(){
+        // type grids
+        const pg = $("pkgGrid");
+        for (const key of PKG_ORDER){
+          const b = document.createElement("button");
+          b.type = "button"; b.dataset.pkg = key; b.textContent = PKG[key].label; b.setAttribute("aria-pressed", "false");
+          b.addEventListener("click", async () => { if (state.pkg === key) return; state.pkg = key; await composePreserving(); commitHistory(); });
+          pg.appendChild(b);
+        }
+        const prg = $("productGrid");
+        for (const key of PRODUCT_ORDER){
+          const b = document.createElement("button");
+          b.type = "button"; b.dataset.prod = key; b.textContent = PRODUCTS[key].label; b.setAttribute("aria-pressed", "false");
+          b.addEventListener("click", async () => {
+            const PR = PRODUCTS[key];
+            state.prod = key; state.pkg = PR.pkg; state.style = PR.style;
+            state.palette = { main: PR.main, accent: PR.accent, ink: PR.ink };
+            state.content = { brand: PR.brand, product: PR.product, tagline: PR.tagline, badge: PR.badge, info: PR.info };
+            await compose();
+            suggestFileName();
+            syncAllUI(); renderAll(); syncLayerPanel(); commitHistory();
+          });
+          prg.appendChild(b);
+        }
+        document.querySelectorAll("#styleSeg button").forEach((b) => {
+          b.addEventListener("click", async () => { if (state.style === b.dataset.style) return; state.style = b.dataset.style; await composePreserving(); commitHistory(); });
+        });
+        $("guidesToggle").addEventListener("change", () => { state.guides = $("guidesToggle").checked; commitHistory(); renderAll(); });
+        // swatches -> panel colour (+ readable text colour by luminance)
+        const sw = $("palSwatches");
+        for (const [name, hex] of SWATCHES){
+          const b = document.createElement("button");
+          b.type = "button"; b.className = "swatch"; b.dataset.hex = hex;
+          b.innerHTML = "<span class=\"sw\" style=\"background:" + hex + "\"></span><span class=\"sw-name\">" + name + "</span>";
+          b.addEventListener("click", async () => {
+            state.palette.main = hex;
+            state.palette.ink = relLum(hex) > 0.3 ? "#2b2622" : "#f7f2e7";
+            await composePreserving(); commitHistory();
+          });
+          sw.appendChild(b);
+        }
+        // colour controls
+        for (const role of ["main", "accent", "ink"]){
+          const cap = role[0].toUpperCase() + role.slice(1);
+          const pick = $("c" + cap + "Pick"), hexIn = $("c" + cap + "Hex");
+          pick.addEventListener("input", () => { state.palette[role] = pick.value; hexIn.value = pick.value; derivePalette(); renderAll(); });
+          pick.addEventListener("change", async () => { await composePreserving(); commitHistory(); });
+          hexIn.addEventListener("change", async () => {
+            const v = normHex(hexIn.value);
+            if (v){ state.palette[role] = v; await composePreserving(); commitHistory(); }
+            else syncColorUI(role);
+          });
+        }
+        // content fields -> patch layers directly (fields win)
+        const patchText = (name, value) => { const l = layerByName(name); if (l) l.text = value; };
+        $("fBrand").addEventListener("input", () => { state.content.brand = $("fBrand").value; patchText("Brand", state.content.brand); drawStage(); renderLayerList(); });
+        $("fProduct").addEventListener("input", () => { state.content.product = $("fProduct").value; patchText("Product", state.content.product); drawStage(); renderLayerList(); });
+        $("fTagline").addEventListener("input", () => { state.content.tagline = $("fTagline").value; patchText("Tagline", state.content.tagline); drawStage(); renderLayerList(); });
+        $("fBadge").addEventListener("input", () => { state.content.badge = $("fBadge").value; patchText("Badge", state.content.badge); drawStage(); renderLayerList(); });
+        $("fInfo").addEventListener("input", () => {
+          state.content.info = $("fInfo").value;
+          const l = layerByName("Label info");
+          if (l){ const lines = String(l.text || "").split("\n"); lines[0] = state.content.info; l.text = lines.join("\n"); }
+          drawStage(); renderLayerList();
+        });
+        for (const id of ["fBrand", "fProduct", "fTagline", "fBadge", "fInfo"]) $(id).addEventListener("change", () => { commitHistory(); syncLayerPanel(); });
+        // prompt + refine
+        $("applyPrompt").addEventListener("click", () => applyPrompt(true));
+        $("applyRefine").addEventListener("click", () => refinePrompt($("refineText").value));
+        $("refineText").addEventListener("keydown", (ev) => { if (ev.key === "Enter"){ ev.preventDefault(); refinePrompt($("refineText").value); } });
+        const ex = $("exampleChips");
+        for (const e of EXAMPLES){
+          const b = document.createElement("button");
+          b.type = "button"; b.textContent = e.length > 44 ? e.slice(0, 44) + "…" : e; b.title = e;
+          b.addEventListener("click", () => { $("promptText").value = e; applyPrompt(true); });
+          ex.appendChild(b);
+        }
+        // fonts
+        $("fontSearch").addEventListener("input", () => {
+          const box = $("fontResults");
+          box.innerHTML = "";
+          const q = $("fontSearch").value;
+          if (!q.trim()){ $("fontStatus").textContent = ""; return; }
+          for (const entry of searchCatalogue(q)){
+            const b = document.createElement("button");
+            b.type = "button";
+            b.innerHTML = "<span>" + entry.family + "</span><span class=\"fc\">" + (entry.category || "font") + "</span>";
+            b.addEventListener("click", () => applyCatalogueFont(entry));
+            box.appendChild(b);
+          }
+        });
+        $("loadFontName").addEventListener("click", async () => {
+          const name = $("fontNameInput").value.trim();
+          if (!name) return;
+          const st = $("fontStatus");
+          st.className = "prompt-status"; st.textContent = "Loading " + name + "…";
+          const ot = await loadFontByName(name, "400");
+          if (!ot){ st.className = "prompt-status err"; st.textContent = "Could not load a font named “" + name + "”. Check the spelling or your connection — nothing was changed."; return; }
+          await applyCatalogueFont({ family: name, weights: ["400"] });
+        });
+        $("fontUpload").addEventListener("change", async () => {
+          const file = $("fontUpload").files[0];
+          const st = $("fontStatus");
+          if (!file) return;
+          st.className = "prompt-status"; st.textContent = "Reading " + file.name + "…";
+          const res = await handleFontUpload(file);
+          if (!res){ st.className = "prompt-status err"; st.textContent = "That file could not be read as a font. Nothing was changed."; return; }
+          await applyCatalogueFont({ family: res.family, weights: ["400"] });
+        });
+        // layer panel controls
+        $("lfText").addEventListener("input", () => {
+          const l = findLayer(state.selectedId); if (!l) return;
+          l.text = $("lfText").value;
+          if (l.id === (layerByName("Brand") || {}).id) state.content.brand = l.text;
+          drawStage(); renderLayerList();
+        });
+        $("lfText").addEventListener("change", () => commitHistory());
+        $("lfFont").addEventListener("change", async () => {
+          const l = findLayer(state.selectedId); if (!l) return;
+          await applyFontDef(l, $("lfFont").value, $("lfWeight").value);
+          commitHistory(); renderAll(); syncLayerPanel();
+        });
+        $("lfWeight").addEventListener("change", async () => {
+          const l = findLayer(state.selectedId); if (!l) return;
+          await applyFontDef(l, l.fam, $("lfWeight").value);
+          commitHistory(); renderAll(); syncLayerPanel();
+        });
+        $("lfSize").addEventListener("input", () => { const l = findLayer(state.selectedId); if (!l) return; l.size = Number($("lfSize").value); $("lfSizeVal").textContent = $("lfSize").value; drawStage(); });
+        $("lfSize").addEventListener("change", () => commitHistory());
+        $("lfScale").addEventListener("input", () => { const l = findLayer(state.selectedId); if (!l) return; l.scale = Number($("lfScale").value) / 100; $("lfScaleVal").textContent = $("lfScale").value + "%"; drawStage(); });
+        $("lfScale").addEventListener("change", () => commitHistory());
+        $("lfSpacing").addEventListener("input", () => { const l = findLayer(state.selectedId); if (!l) return; l.spacing = Number($("lfSpacing").value); $("lfSpacingVal").textContent = $("lfSpacing").value; drawStage(); });
+        $("lfSpacing").addEventListener("change", () => commitHistory());
+        $("lfRotate").addEventListener("input", () => { const l = findLayer(state.selectedId); if (!l) return; l.rotation = Number($("lfRotate").value); $("lfRotateVal").textContent = $("lfRotate").value + "°"; drawStage(); });
+        $("lfRotate").addEventListener("change", () => commitHistory());
+        const lfColour = (v) => {
+          const l = findLayer(state.selectedId); if (!l) return;
+          if (l.kind === "body"){ state.palette.main = v; derivePalette(); }
+          else if (l.kind === "badge"){ l.fill = v; l.textColor = inkOn(v); l.derivedFill = false; }
+          else { l.color = v; l.derivedColor = false; }
+          renderAll();
+        };
+        $("lfColorPick").addEventListener("input", () => { $("lfColorHex").value = $("lfColorPick").value; lfColour($("lfColorPick").value); });
+        $("lfColorPick").addEventListener("change", () => { commitHistory(); syncAllUI(); });
+        $("lfColorHex").addEventListener("change", () => { const v = normHex($("lfColorHex").value); if (v){ $("lfColorPick").value = v; lfColour(v); commitHistory(); syncAllUI(); } syncLayerPanel(); });
+        $("lfOpacity").addEventListener("input", () => { const l = findLayer(state.selectedId); if (!l) return; l.opacity = Number($("lfOpacity").value) / 100; $("lfOpacityVal").textContent = $("lfOpacity").value + "%"; drawStage(); });
+        $("lfOpacity").addEventListener("change", () => commitHistory());
+        $("lfDup").addEventListener("click", () => duplicateLayer(state.selectedId));
+        $("lfDelete").addEventListener("click", () => deleteLayer(state.selectedId));
+        $("lfUp").addEventListener("click", () => moveLayer(state.selectedId, 1));
+        $("lfDown").addEventListener("click", () => moveLayer(state.selectedId, -1));
+        $("lfVisible").addEventListener("change", () => { const l = findLayer(state.selectedId); if (!l) return; l.visible = $("lfVisible").checked; commitHistory(); renderAll(); });
+        $("lfLocked").addEventListener("change", () => { const l = findLayer(state.selectedId); if (!l) return; l.locked = $("lfLocked").checked; commitHistory(); renderAll(); });
+        // metadata + export
+        $("kwGenBtn").addEventListener("click", () => { genMetadata(); renderDetails(); });
+        $("metaKw").addEventListener("input", () => { updateKwCount(); renderDetails(); });
+        document.querySelectorAll("#fmtTabs button").forEach((b) => {
+          b.addEventListener("click", () => {
+            state.exportFmt = b.dataset.fmt;
+            document.querySelectorAll("#fmtTabs button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+            $("exportMain").textContent = "Export " + state.exportFmt.toUpperCase();
+            $("exportNote").textContent = FMT_NOTES[state.exportFmt];
+          });
+        });
+        $("exportMain").addEventListener("click", () => doExport());
+        $("topExport").addEventListener("click", () => doExport());
+        $("undoBtn").addEventListener("click", () => undo());
+        $("redoBtn").addEventListener("click", () => redo());
+        document.querySelectorAll(".zoombar [data-zoom]").forEach((b) => {
+          b.addEventListener("click", () => {
+            $("canvasWrap").style.maxWidth = b.dataset.zoom + "px";
+            document.querySelectorAll(".zoombar [data-zoom]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+          });
+        });
+        // 3D overlay
+        $("preview3dBtn").addEventListener("click", async () => {
+          $("p3dOverlay").hidden = false;
+          $("p3dStatus").textContent = "Rendering preview…";
+          try { await render3D(); $("p3dStatus").textContent = ""; }
+          catch (e) { $("p3dStatus").textContent = "Preview failed: " + (e && e.message ? e.message : e); }
+        });
+        $("p3dClose").addEventListener("click", () => { $("p3dOverlay").hidden = true; });
+        $("p3dOverlay").addEventListener("click", (ev) => { if (ev.target === $("p3dOverlay")) $("p3dOverlay").hidden = true; });
+      }
+
+      /* ---------- boot ---------- */
+      (async function boot(){
+        wireEverything();
+        await applyPrompt(false);
+        resetHistory();
+      })();
+
+      /* ---------- test hook ---------- */
+      window.__pkg = { state, parsePrompt, applyPrompt, refinePrompt, compose, composePreserving, buildSVGString, buildEPS, buildCSV, designItems, layerItems, layerBBox, loadFont, loadFontByName, handleFontUpload, genMetadata, kwList, undo, redo, commitHistory, resetHistory, hist, loadCatalogue, searchCatalogue, applyCatalogueFont, dynFonts, selectLayer, duplicateLayer, deleteLayer, moveLayer, layerAction, derivePalette, PRODUCTS, PKG, STYLES, render3D, exportRaster, pngWithDpi, getWH: () => ({ W, H }) };
+    </script>
+  </body>
+</html>
